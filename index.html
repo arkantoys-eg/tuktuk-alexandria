@@ -759,8 +759,8 @@ function playerCollisions(dt) {
 }
 /* ---------- المشاوير ---------- */
 let mission = null;
-const MISSION_TYPES = ['passenger', 'delivery', 'timed', 'race'];
-const MISSION_NAME = { passenger: 'مشوار راكب', delivery: 'توصيل طلب', timed: 'مشوار مستعجل', race: 'سباق تروسيكل' };
+const MISSION_TYPES = ['passenger', 'delivery', 'timed', 'race', 'challenge'];
+const MISSION_NAME = { passenger: 'مشوار راكب', delivery: 'توصيل طلب', timed: 'مشوار مستعجل', race: 'سباق تروسيكل', challenge: 'مشوار بنظام' };
 
 function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 function placeNear(minD, maxD) {
@@ -781,7 +781,7 @@ function setRoute(target) {
 }
 function startMission(type) {
   if (mission) { toast('خلص المشوار اللي في إيدك الأول'); return; }
-  type = type || MISSION_TYPES[Math.floor(Math.random() * 4)];
+  type = type || MISSION_TYPES[Math.floor(Math.random() * MISSION_TYPES.length)];
   const from = placeNear(260, 1300);
   let to = PLACES[Math.floor(Math.random() * PLACES.length)];
   let guard = 0;
@@ -791,11 +791,12 @@ function startMission(type) {
   mission = {
     type, phase: type === 'race' ? 'race' : 'pickup',
     from, to, reward: Math.round(base * (1 + G.seats * 0.18)),
-    timeLimit: type === 'timed' ? Math.max(45, Math.round(d / 2.4)) : 0,
+    timeLimit: (type === 'timed' || type === 'challenge') ? Math.max(28, Math.round(d * 1.4 / 100) + 18) : 0,
     timeLeft: 0, t0: worldT, path: [], idx: 0, done: false,
-    checkpoints: null, cpIdx: 0
+    checkpoints: null, cpIdx: 0, dmg0: G.dmg
   };
-  if (type === 'timed') mission.timeLeft = mission.timeLimit;
+  if (type === 'timed' || type === 'challenge') mission.timeLeft = mission.timeLimit;
+  if (type === 'challenge') mission.reward = Math.round(base * 1.35 * (1 + G.seats * 0.18));
   if (type === 'race') {
     mission.checkpoints = raceCheckpoints(from, to);
     mission.cpIdx = 0;
@@ -842,9 +843,13 @@ function updateRival(dt) {
 }
 function updateMission(dt) {
   if (!mission) return;
-  if (mission.type === 'timed' && mission.phase !== 'done') {
+  if ((mission.type === 'timed' || mission.type === 'challenge') && mission.phase !== 'done') {
     mission.timeLeft -= dt;
     if (mission.timeLeft <= 0) { failMission('الوقت خلص!'); return; }
+  }
+  if (mission.type === 'challenge' && G.dmg > mission.dmg0 + 0.5) {
+    failMission('خدت خبطة! المشوار ده لازم يخلص من غير خبط');
+    return;
   }
   const tgt = mission.target;
   const d = Math.hypot(player.x - tgt.x, player.y - tgt.y);
@@ -863,7 +868,7 @@ function updateMission(dt) {
       mission.phase = 'dropoff';
       mission.target = mission.to;
       mission.path = setRoute(mission.to); mission.idx = 0;
-      toast(mission.type === 'delivery' ? 'استلمت الطلب — وديه' : 'الراكب ركب — يلا بينا');
+      toast(mission.type === 'delivery' ? 'استلمت الطلب — وديه' : mission.type === 'challenge' ? 'الراكب ركب — بنظام من غير خبط' : 'الراكب ركب — يلا بينا');
       Audio_.beep(720, 0.12, 'sine', 0.1);
       updateHUD();
     } else if (mission.phase === 'dropoff') {
@@ -980,13 +985,15 @@ function updateHUD() {
   const box = document.getElementById('mission');
   if (mission) {
     box.style.display = 'block';
-    const d = Math.round(Math.hypot(player.x - mission.target.x, player.y - mission.target.y) / 4);
+    const d = Math.round(Math.hypot(player.x - mission.target.x, player.y - mission.target.y) / 10);
     let line = '';
     if (mission.type === 'race') line = 'سباق — نقطة ' + (mission.cpIdx + 1) + ' من ' + mission.checkpoints.length;
+    else if (mission.type === 'challenge') line = (mission.phase === 'pickup' ? 'زبون في: ' : 'بنظام لـ: ') + (mission.phase === 'pickup' ? mission.from.name : mission.to.name);
     else if (mission.phase === 'pickup') line = (mission.type === 'delivery' ? 'استلام من: ' : 'زبون في: ') + mission.from.name;
     else line = (mission.type === 'delivery' ? 'توصيل لـ: ' : 'رايح لـ: ') + mission.to.name;
     let sub = 'المسافة ' + d + ' متر · المكافأة ' + mission.reward + ' ج.م';
-    if (mission.type === 'timed') sub += ' · الوقت ' + Math.max(0, Math.ceil(mission.timeLeft)) + 'ث';
+    if (mission.type === 'timed' || mission.type === 'challenge') sub += ' · الوقت ' + Math.max(0, Math.ceil(mission.timeLeft)) + 'ث';
+    if (mission.type === 'challenge') sub += ' · من غير خبط';
     box.innerHTML = line + '<span class="sub">' + sub + '</span>';
   } else box.style.display = 'none';
 }
