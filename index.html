@@ -1,0 +1,1972 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1a2b">
+<title>حياة تروسيكل إسكندرية</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffd34d'/%3E%3Crect x='16' y='20' width='34' height='24' rx='7' fill='%2312293d'/%3E%3Ccircle cx='24' cy='48' r='6' fill='%2312293d'/%3E%3Ccircle cx='44' cy='48' r='6' fill='%2312293d'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b1a2b;
+  font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,"Segoe UI",Arial,sans-serif;
+  color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.panel{background:rgba(9,20,34,.78);border:2px solid rgba(255,255,255,.18);border-radius:16px;
+  box-shadow:0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(4px)}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#top{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;left:8px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+#stats{display:flex;flex-direction:column;gap:5px;padding:8px 10px;min-width:158px}
+.row{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;line-height:1.2}
+.row b{font-size:17px}
+.lbl{font-size:12px;opacity:.85;font-weight:700;min-width:34px}
+.bar{height:12px;flex:1;min-width:80px;border-radius:8px;background:rgba(255,255,255,.16);overflow:hidden}
+.bar>i{display:block;height:100%;width:100%;border-radius:8px;transition:width .2s}
+#fuelbar>i{background:linear-gradient(90deg,#ffd34d,#7ee36b)}
+#dmgbar>i{background:linear-gradient(90deg,#7ee36b,#ff9f43,#ff5c5c)}
+#topbtns{display:flex;gap:5px;pointer-events:auto}
+.icon{width:46px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;font-family:inherit;border:2px solid rgba(255,255,255,.22);
+  background:rgba(9,20,34,.8);color:#fff;padding:0}
+.icon:active{transform:scale(.94)}
+#mission{position:absolute;top:calc(164px + env(safe-area-inset-top));right:8px;left:8px;padding:7px 10px;
+  text-align:center;font-size:15px;font-weight:700;display:none;line-height:1.35}
+#mission .sub{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:2px}
+#minimapWrap{position:absolute;top:calc(56px + env(safe-area-inset-top));left:8px;padding:5px;border-radius:13px}
+#minimap{display:block;border-radius:9px;background:#12293d;width:88px;height:88px}
+#ctrls{position:absolute;inset:auto 0 0 0;bottom:calc(10px + env(safe-area-inset-bottom));
+  display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px;pointer-events:none;direction:ltr}
+.pad{display:flex;gap:10px;pointer-events:auto}
+.btn{border:2px solid rgba(255,255,255,.25);background:rgba(9,20,34,.72);color:#fff;border-radius:20px;
+  font-family:inherit;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:2px;line-height:1}
+.btn:active,.btn.on{background:rgba(255,211,77,.85);color:#12293d;transform:scale(.96)}
+.btn small{font-size:10px;font-weight:600;opacity:.8}
+#wheel{width:124px;height:124px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(9,20,34,.55);border:2px solid rgba(255,255,255,.2);touch-action:none}
+#wheel svg{width:112px;height:112px;display:block;transition:transform .06s linear}
+#gas{width:96px;height:96px;font-size:18px}
+#brake{width:78px;height:70px;font-size:16px}
+#horn{width:70px;height:56px;font-size:14px}
+#missionBtn{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:auto;height:auto;
+  padding:14px 20px;font-size:17px;border-radius:18px;pointer-events:auto;background:rgba(255,211,77,.94);color:#12293d;border-color:#fff}
+#toast{position:absolute;top:44%;right:0;left:0;text-align:center;font-size:20px;font-weight:800;
+  text-shadow:0 3px 10px #000;opacity:0;transition:opacity .3s;padding:0 20px}
+#toast.show{opacity:1}
+@media (max-height:520px){
+  #minimap{width:78px;height:78px}
+  #mission{font-size:13.5px;padding:5px 8px;top:calc(150px + env(safe-area-inset-top))}
+  #missionBtn{padding:11px 16px;font-size:15px}
+  #stats{min-width:150px;padding:6px 8px}
+  .row{font-size:13px}
+}
+.overlay{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(7,17,30,.96),rgba(10,28,46,.98));overflow:auto}
+.overlay.show{display:flex}
+.overlay h1{font-size:26px;margin:6px 0 4px;text-align:center}
+.overlay h2{font-size:19px;margin:2px 0 10px;text-align:center;color:#ffd34d}
+.overlay p{font-size:15px;line-height:1.6;text-align:center;margin:6px 0;opacity:.9}
+.big{width:100%;max-width:460px;margin:8px auto;padding:16px;border-radius:18px;border:2px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-size:19px;font-weight:800}
+.big.primary{background:#ffd34d;color:#12293d;border-color:#fff}
+.big:active{transform:scale(.97)}
+#shopList{width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);
+  border:2px solid rgba(255,255,255,.14)}
+.item .txt{flex:1;text-align:right}
+.item .t{font-size:16px;font-weight:800}
+.item .d{font-size:12.5px;opacity:.8;margin-top:2px}
+.item button{flex:0 0 auto;padding:12px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.3);
+  background:#ffd34d;color:#12293d;font-family:inherit;font-weight:800;font-size:15px;min-width:96px}
+.item button:disabled{background:rgba(255,255,255,.16);color:rgba(255,255,255,.5);border-color:rgba(255,255,255,.1)}
+#shopMoney{text-align:center;font-size:20px;font-weight:800;margin:2px 0 10px;color:#7ee36b}
+.chap{width:100%;max-width:520px;margin:0 auto 10px;padding:12px 14px;border-radius:14px;
+  background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.20);text-align:right}
+.chap.now{border-color:#ffd34d;background:rgba(255,211,77,.12)}
+.chap.lock{opacity:.55}
+.chap .h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chap .n{font-size:16px;font-weight:800}
+.chap .b{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.15);white-space:nowrap}
+.chap.now .b{background:#ffd34d;color:#12293d}
+.chap .g{font-size:13px;opacity:.9;margin-top:5px;line-height:1.45}
+.chap .p{height:7px;border-radius:5px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}
+.chap .p>i{display:block;height:100%;background:#7ee36b}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0 4px}
+.sw{width:40px;height:40px;border-radius:11px;border:3px solid rgba(255,255,255,.35)}
+.sw.sel{border-color:#ffd34d;box-shadow:0 0 0 3px rgba(255,211,77,.35)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div id="top">
+    <div id="stats" class="panel">
+      <div class="row"><span class="lbl">فلوس</span><b id="money">0</b><span style="font-size:12px;opacity:.8">ج.م</span></div>
+      <div class="row"><span class="lbl">سرعة</span><b id="speed">0</b><span style="font-size:12px;opacity:.8">كم/س</span></div>
+      <div class="row"><span class="lbl">بنزين</span><div class="bar" id="fuelbar"><i style="width:100%"></i></div></div>
+      <div class="row"><span class="lbl">تلف</span><div class="bar" id="dmgbar"><i style="width:100%"></i></div></div>
+      <div class="row" id="chapRow"><span class="lbl">الفصل</span><b id="chapNum" style="font-size:13px">1/4</b><span id="chapName" style="font-size:11.5px;opacity:.85"></span></div>
+    </div>
+    <div id="topbtns">
+      <button class="icon" id="camBtn" aria-label="الكاميرا">كاميرا</button>
+      <button class="icon" id="footBtn" aria-label="اركب أو انزل">انزل</button>
+      <button class="icon" id="muteBtn" aria-label="الصوت">صوت</button>
+      <button class="icon" id="pauseBtn" aria-label="إيقاف">إيقاف</button>
+    </div>
+  </div>
+  <div id="mission" class="panel"></div>
+  <button id="missionBtn" class="btn">مشوار جديد</button>
+  <div id="minimapWrap" class="panel"><canvas id="minimap" width="208" height="208"></canvas></div>
+  <div id="toast"></div>
+  <div id="ctrls">
+    <div class="pad" style="flex-direction:column;align-items:center;gap:8px">
+      <button class="btn" id="horn" aria-label="كلاكس">كلاكس</button>
+      <div id="wheel" aria-label="عجلة القيادة">
+        <svg viewBox="-50 -50 100 100">
+          <circle cx="0" cy="0" r="46" fill="rgba(12,24,38,.82)" stroke="rgba(255,255,255,.4)" stroke-width="3"/>
+          <circle cx="0" cy="0" r="38" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="10"/>
+          <circle cx="0" cy="0" r="14" fill="#ffd34d" opacity=".9"/>
+          <rect x="-4" y="-40" width="8" height="30" rx="4" fill="rgba(255,255,255,.55)"/>
+          <rect x="-34" y="16" width="68" height="9" rx="4.5" fill="rgba(255,255,255,.55)"/>
+        </svg>
+      </div>
+    </div>
+    <div class="pad" style="flex-direction:column;align-items:center;gap:8px">
+      <button class="btn" id="gas">بنزين<small>سهم فوق</small></button>
+      <button class="btn" id="brake">فرامل<small>مساحة</small></button>
+    </div>
+  </div>
+</div>
+<div class="overlay show" id="startScr">
+  <h1>حياة تروسيكل إسكندرية</h1>
+  <p>اتنقل في شوارع إسكندرية بالتروسيكل، خد المشاوير، اجمع الفلوس، وطوّر عربيتك.</p>
+  <p style="font-size:13.5px;opacity:.75">على الموبايل: السهام الشمال واليمين للدركسيون، والبنزين والفرامل على اليمين.<br>على الكمبيوتر: الأسهم للدركسيون، مسافة للفرامل، H للكلاكس، P للإيقاف.</p>
+  <button class="big primary" id="startBtn">يلا ننطلق</button>
+</div>
+<div class="overlay" id="shopScr">
+  <h1>ورشة عم عبده</h1>
+  <div id="shopMoney">0 ج.م</div>
+  <div id="shopList"></div>
+  <button class="big" id="closeShop">رجوع للشوارع</button>
+</div>
+<div class="overlay" id="storyScr">
+  <h1>قصة تروسيكل إسكندرية</h1>
+  <p style="font-size:14px">شاب مصري اشترى تروسيكل مستعمل وقرر يشتغل في شوارع إسكندرية. أربع فصول، وكل فصل بتفتحه بتعبك في الشارع.</p>
+  <div id="storyList"></div>
+  <button class="big" id="closeStory">رجوع للشوارع</button>
+</div>
+<div class="overlay" id="chapScr">
+  <h1 id="chapTitle">خلصت الفصل</h1>
+  <p id="chapText"></p>
+  <button class="big primary" id="chapNext">كمّل</button>
+</div>
+<div class="overlay" id="pauseScr">
+  <h1>وقفة</h1>
+  <p id="pauseStats"></p>
+  <button class="big primary" id="resumeBtn">كمل</button>
+  <button class="big" id="shopBtn2">الورشة</button>
+  <button class="big" id="storyBtn">القصة والفصول</button>
+  <button class="big" id="resetBtn">ابدأ من الأول</button>
+</div>
+<script>
+/* ============================================================
+   حياة تروسيكل إسكندرية — v1
+   لعبة متصفح بسيطة: قيادة تروسيكل في شوارع إسكندرية
+   ============================================================ */
+'use strict';
+
+/* ---------- أدوات عامة ---------- */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const mm = document.getElementById('minimap');
+const mctx = mm.getContext('2d');
+let VW = 0, VH = 0, DPR = 1;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const TAU = Math.PI * 2;
+function angDiff(a, b) { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; }
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let R = mulberry32(20261227);           // مولّد ثابت لشكل المدينة
+const pick = arr => arr[Math.floor(R() * arr.length)];
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  VW = cv.clientWidth; VH = cv.clientHeight;
+  cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 220));
+
+/* ---------- خريطة المدينة ---------- */
+const WW = 3000, WH = 3000;             // حدود العالم
+const SEA_Y = 600, PROM_Y = 728;        // البحر والكورنيش
+const HROADS = [
+  { y: 830,  h: 200, name: 'كورنيش إسكندرية' },
+  { y: 1360, h: 130, name: 'شارع صفية زغلول' },
+  { y: 1870, h: 130, name: 'شارع فؤاد' },
+  { y: 2380, h: 130, name: 'شارع النبي دانيال' },
+  { y: 2820, h: 120, name: 'شارع المنشية' }
+];
+const VROADS = [
+  { x: 420,  w: 120 }, { x: 980, w: 120 }, { x: 1540, w: 120 },
+  { x: 2100, w: 120 }, { x: 2640, w: 120 }
+];
+const TRAM_Y = 1870;                    // خط الترام الأزرق
+
+/* أماكن مشهورة في المدينة */
+const PLACES = [
+  { name: 'محطة الرمل',        x: 980,  y: 1350, dx: 980,  dy: 1235, kind: 'raml' },
+  { name: 'ميدان المنشية',     x: 2640, y: 2365, dx: 2560, dy: 2240, kind: 'mansheya' },
+  { name: 'كوبري ستانلي',      x: 2100, y: 830,  dx: 2100, dy: 600,  kind: 'stanley' },
+  { name: 'مكتبة الإسكندرية',  x: 1540, y: 2800, dx: 1540, dy: 2940, kind: 'library' },
+  { name: 'مسجد أبو العباس',   x: 420,  y: 1840, dx: 420,  dy: 1690, kind: 'mosque' },
+  { name: 'سوق الأنفوشي',      x: 700,  y: 880,  dx: 700,  dy: 1035, kind: 'market' },
+  { name: 'قلعة قايتباي',      x: 220,  y: 700,  dx: 220,  dy: 655,  kind: 'fort' },
+  { name: 'محطة مصر',          x: 2640, y: 1400, dx: 2640, dy: 1520, kind: 'station' },
+  { name: 'شارع صفية زغلول',   x: 1540, y: 1340, dx: 1500, dy: 1235, kind: 'street' },
+  { name: 'كافيهات بحري',      x: 2640, y: 880,  dx: 2600, dy: 1020, kind: 'cafe' }
+];
+
+/* ---------- مبانٍ وأرصفة ---------- */
+const blocks = [];   // مستطيلات المبانٍ
+const props = [];    // نخيل، أكشاك، مقاعد، عمود نور
+const PALETTE = ['#e8d7b4', '#dfc9a0', '#e6dcc6', '#d8b98e', '#cfd6cf', '#e3c9b8', '#cbb99b', '#d9d2c2', '#e9dfc9'];
+const SIGNS = ['بقالة الحاج سيد', 'كافيه الأصدقاء', 'سمك بحري', 'كشري التحرير', 'عصير قصب', 'ميكانيكا تروسيكل',
+  'حلويات رمضان', 'فول وطعمية', 'مكتبة الأمل', 'صيدلية النور', 'جزار الحسيني', 'مخبز الصباح', 'شاورما الشام', 'بتاع موبايلات'];
+
+function buildCity() {
+  const bands = [];
+  const ys = HROADS.map(r => [r.y - r.h / 2, r.y + r.h / 2]);
+  bands.push([ys[0][1], ys[1][0]]); bands.push([ys[1][1], ys[2][0]]);
+  bands.push([ys[2][1], ys[3][0]]); bands.push([ys[3][1], ys[4][0]]);
+  bands.push([ys[4][1], 3000]);
+  const cols = [];
+  let px = 0;
+  for (const v of VROADS) { cols.push([px, v.x - v.w / 2]); px = v.x + v.w / 2; }
+  cols.push([px, 3000]);
+
+  for (let bi = 0; bi < bands.length; bi++) {
+    const [by0, by1] = bands[bi];
+    for (let ci = 0; ci < cols.length; ci++) {
+      const [cx0, cx1] = cols[ci];
+      const bw = cx1 - cx0, bh = by1 - by0;
+      if (bw < 90 || bh < 90) continue;
+      // بلاطة أرضية للحي
+      blocks.push({ x: cx0 + 14, y: by0 + 14, w: bw - 28, h: bh - 28, floor: true });
+      const nCols = Math.max(1, Math.round(bw / 150));
+      const nRows = Math.max(1, Math.round(bh / 165));
+      const gw = (bw - 28) / nCols, gh = (bh - 28) / nRows;
+      for (let r = 0; r < nRows; r++) for (let c = 0; c < nCols; c++) {
+        if (R() < 0.06) continue;                     // فضاء فاضي
+        const pad = 3 + R() * 5;
+        const x = cx0 + 14 + c * gw + pad, y = by0 + 14 + r * gh + pad;
+        const w = gw - pad * 2 - 4, h = gh - pad * 2 - 4;
+        if (w < 34 || h < 34) continue;
+        blocks.push({
+          x, y, w, h, color: pick(PALETTE), floors: 1 + Math.floor(R() * 5),
+          sign: R() < 0.42 ? pick(SIGNS) : null, shut: R() < 0.5,
+          seed: Math.floor(R() * 1000)
+        });
+      }
+      // نخيل على الأرصفة
+      for (let i = 0; i < 3; i++) {
+        if (R() < 0.55) props.push({ t: 'palm', x: cx0 + 30 + R() * (bw - 60), y: by0 + 26 + R() * (bh - 52), s: 0.8 + R() * 0.5 });
+      }
+      if (R() < 0.4) props.push({ t: 'kiosk', x: cx0 + 40 + R() * (bw - 90), y: by0 + 30 + R() * (bh - 70), name: pick(SIGNS) });
+    }
+  }
+  // نخيل ومقاعد على كورنيش البحر
+  for (let x = 40; x < WW; x += 96) {
+    props.push({ t: 'palm', x: x + R() * 20, y: PROM_Y - 30 - R() * 26, s: 0.9 + R() * 0.5 });
+    if (R() < 0.5) props.push({ t: 'bench', x: x + 40, y: PROM_Y - 12 });
+  }
+  // أعمدة نور على جانبي الطرق الرئيسية
+  for (const r of HROADS) for (let x = 60; x < WW; x += 220) {
+    props.push({ t: 'lamp', x, y: r.y - r.h / 2 - 10 });
+    props.push({ t: 'lamp', x, y: r.y + r.h / 2 + 10 });
+  }
+}
+
+/* ---------- شبكة الطرق + إيجاد المسار ---------- */
+const nodes = [], edges = [];
+function buildGraph() {
+  for (let hi = 0; hi < HROADS.length; hi++) for (let vi = 0; vi < VROADS.length; vi++) {
+    nodes.push({ id: nodes.length, x: VROADS[vi].x, y: HROADS[hi].y, h: hi, v: vi, nb: [] });
+  }
+  const at = (h, v) => nodes[h * VROADS.length + v];
+  const link = (a, b) => {
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    a.nb.push({ n: b, d }); b.nb.push({ n: a, d });
+  };
+  for (let h = 0; h < HROADS.length; h++) for (let v = 0; v < VROADS.length - 1; v++) link(at(h, v), at(h, v + 1));
+  for (let v = 0; v < VROADS.length; v++) for (let h = 0; h < HROADS.length - 1; h++) link(at(h, v), at(h + 1, v));
+}
+function nearestNode(x, y) {
+  let best = null, bd = 1e9;
+  for (const n of nodes) { const d = (n.x - x) ** 2 + (n.y - y) ** 2; if (d < bd) { bd = d; best = n; } }
+  return best;
+}
+function findPath(ax, ay, bx, by) {
+  const s = nearestNode(ax, ay), g = nearestNode(bx, by);
+  if (!s || !g) return [];
+  const open = [s], came = new Map(), gs = new Map([[s.id, 0]]);
+  const f = new Map([[s.id, Math.hypot(s.x - g.x, s.y - g.y)]]);
+  const seen = new Set();
+  while (open.length) {
+    open.sort((p, q) => (f.get(p.id) ?? 1e9) - (f.get(q.id) ?? 1e9));
+    const cur = open.shift();
+    if (cur === g) break;
+    seen.add(cur.id);
+    for (const e of cur.nb) {
+      const ng = (gs.get(cur.id) ?? 0) + e.d;
+      if (ng < (gs.get(e.n.id) ?? 1e9)) { came.set(e.n.id, cur); gs.set(e.n.id, ng); f.set(e.n.id, ng + Math.hypot(e.n.x - g.x, e.n.y - g.y)); if (!seen.has(e.n.id)) open.push(e.n); }
+    }
+  }
+  if (!came.has(g.id) && s !== g) return [];
+  const path = [g]; let cur = g;
+  while (cur !== s) { cur = came.get(cur.id); if (!cur) break; path.unshift(cur); }
+  return path.map(n => ({ x: n.x, y: n.y }));
+}
+/* ---------- حالة اللعبة والحفظ ---------- */
+const SAVE_KEY = 'tuktuk_alex_v1';
+const PAINTS = ['#ffd34d', '#4fc3f7', '#ef5350', '#66bb6a', '#ba68c8', '#ff8a65', '#eceff1'];
+const G = {
+  money: 150, fuel: 100, dmg: 0,
+  engine: 0, seats: 0, speakers: 0, paint: 0,
+  trips: 0, earned: 0, best: 0, muted: false, tod: 0.30, started: false, chapter: 0
+};
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    for (const k of Object.keys(G)) if (k in d && k !== 'started') G[k] = d[k];
+    return true;
+  } catch (e) { return false; }
+}
+function saveGame() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch (e) {}
+}
+function resetGame() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  G.money = 150; G.fuel = 100; G.dmg = 0; G.engine = 0; G.seats = 0;
+  G.speakers = 0; G.paint = 0; G.trips = 0; G.earned = 0; G.best = 0; G.tod = 0.30; G.chapter = 0;
+  player.x = 1150; player.y = 830; player.a = Math.PI; player.vx = 0; player.vy = 0;
+  mission = null; updateHUD(); buildShop();
+}
+
+/* ---------- الصوت (كله مولّد بالكود) ---------- */
+const Audio_ = {
+  ctx: null, master: null, eng: null, engGain: null, engFilt: null,
+  hornOn: false, musicTimer: null, ready: false,
+  init() {
+    if (this.ready) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = new AC();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = G.muted ? 0 : 0.9;
+    this.master.connect(this.ctx.destination);
+    // صوت الموتور
+    this.eng = this.ctx.createOscillator();
+    this.eng.type = 'sawtooth';
+    this.eng.frequency.value = 55;
+    this.engFilt = this.ctx.createBiquadFilter();
+    this.engFilt.type = 'lowpass'; this.engFilt.frequency.value = 420;
+    this.engGain = this.ctx.createGain(); this.engGain.gain.value = 0;
+    this.eng.connect(this.engFilt); this.engFilt.connect(this.engGain); this.engGain.connect(this.master);
+    this.eng.start();
+    this.ready = true;
+  },
+  resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
+  setMuted(m) { if (this.master) this.master.gain.value = m ? 0 : 0.9; },
+  engine(speed, throttle) {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    const f = 46 + Math.abs(speed) * 3.4 + (throttle ? 10 : 0);
+    this.eng.frequency.setTargetAtTime(clamp(f, 40, 210), t, 0.08);
+    this.engFilt.frequency.setTargetAtTime(340 + Math.abs(speed) * 26, t, 0.1);
+    this.engGain.gain.setTargetAtTime(this.muted ? 0 : 0.055 + Math.abs(speed) * 0.0016, t, 0.12);
+  },
+  beep(freq, dur, type, vol) {
+    if (!this.ready) return;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type || 'square'; o.frequency.value = freq;
+    g.gain.value = 0;
+    o.connect(g); g.connect(this.master);
+    const t = this.ctx.currentTime;
+    g.gain.linearRampToValueAtTime(vol || 0.12, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur + 0.02);
+  },
+  horn(dur) {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime, len = dur || 0.28;
+    for (const f of [392, 494]) {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = 'square'; o.frequency.value = f;
+      g.gain.value = 0; o.connect(g); g.connect(this.master);
+      g.gain.linearRampToValueAtTime(0.075, t + 0.02);
+      g.gain.setValueAtTime(0.075, t + len - 0.05);
+      g.gain.linearRampToValueAtTime(0.0001, t + len);
+      o.start(t); o.stop(t + len + 0.03);
+    }
+  },
+  crash() {
+    if (!this.ready) return;
+    const n = this.ctx.sampleRate * 0.25, buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+    const src = this.ctx.createBufferSource(); src.buffer = buf;
+    const g = this.ctx.createGain(); g.gain.value = 0.22;
+    const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400;
+    src.connect(f); f.connect(g); g.connect(this.master); src.start();
+  },
+  coin() { this.beep(880, 0.09, 'sine', 0.12); setTimeout(() => this.beep(1320, 0.12, 'sine', 0.1), 90); },
+  buy() { this.beep(660, 0.08, 'triangle', 0.1); setTimeout(() => this.beep(990, 0.14, 'triangle', 0.09), 80); },
+  fail() { this.beep(300, 0.18, 'sawtooth', 0.1); setTimeout(() => this.beep(200, 0.25, 'sawtooth', 0.09), 150); },
+  musicOn(on) {
+    if (!this.ready) return;
+    if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+    if (!on) return;
+    const scale = [392, 440, 523, 587, 659, 784, 880];
+    let i = 0;
+    this.musicTimer = setInterval(() => {
+      if (!this.ready || G.muted || paused || !G.started) return;
+      const n = scale[(i * 3) % scale.length];
+      this.beep(n, 0.16, 'triangle', 0.045);
+      if (i % 4 === 0) this.beep(scale[0] / 2, 0.3, 'sine', 0.05);
+      i++;
+    }, 330);
+  }
+};
+
+/* ---------- التحكم ---------- */
+const keys = {};
+const input = { gas: 0, brake: 0, left: 0, right: 0 };
+window.addEventListener('keydown', e => {
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+  keys[e.key] = true;
+  if (e.key === 'h' || e.key === 'H') Audio_.horn();
+  if (e.key === 'p' || e.key === 'P') togglePause();
+  if (e.key === 'm' || e.key === 'M') toggleMute();
+});
+window.addEventListener('keyup', e => { keys[e.key] = false; });
+function bindHold(id, on, off) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const down = e => { e.preventDefault(); el.classList.add('on'); on(); };
+  const up = e => { e.preventDefault(); el.classList.remove('on'); if (off) off(); };
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener('pointerleave', up);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+bindHold('steerL', () => input.left = 1, () => input.left = 0);
+bindHold('steerR', () => input.right = 1, () => input.right = 0);
+bindHold('gas', () => input.gas = 1, () => input.gas = 0);
+bindHold('brake', () => input.brake = 1, () => input.brake = 0);
+bindHold('horn', () => Audio_.horn());
+function readInput() {
+  const g = input.gas || keys['ArrowUp'] || keys['w'] || keys['W'] ? 1 : 0;
+  const b = input.brake || keys[' '] || keys['ArrowDown'] || keys['s'] || keys['S'] ? 1 : 0;
+  const l = input.left || keys['ArrowLeft'] || keys['a'] || keys['A'] ? 1 : 0;
+  const r = input.right || keys['ArrowRight'] || keys['d'] || keys['D'] ? 1 : 0;
+  return { g, b, steer: clamp(wheel.val + (r - l), -1, 1) };
+}
+/* ---------- التروسيكل بتاعنا ---------- */
+const player = { x: 1150, y: 830, a: Math.PI, vx: 0, vy: 0, steer: 0, r: 19, bump: 0, lastHit: 0 };
+let worldT = 0;   // زمن اللعبة بالثواني (للمرور والإشارات)
+
+function roadAt(x, y) {   // هل النقطة على أسفلت؟
+  for (const r of HROADS) if (y > r.y - r.h / 2 && y < r.y + r.h / 2) return true;
+  if (y > PROM_Y && y < SEA_Y) return false;
+  for (const v of VROADS) if (x > v.x - v.w / 2 && x < v.x + v.w / 2 && y > PROM_Y) return true;
+  return false;
+}
+function solidAt(x, y) {   // مبنى؟
+  for (const b of blocks) {
+    if (b.floor) continue;
+    if (x > b.x - 4 && x < b.x + b.w + 4 && y > b.y - 4 && y < b.y + b.h + 4) return b;
+  }
+  return null;
+}
+function resolveBox(ent, b) {   // دفع الكيان بره المبنى
+  const cx = clamp(ent.x, b.x, b.x + b.w), cy = clamp(ent.y, b.y, b.y + b.h);
+  let dx = ent.x - cx, dy = ent.y - cy;
+  let d = Math.hypot(dx, dy);
+  if (d > ent.r) return false;
+  if (d < 0.001) {   // جوه المبنى: اطلع من أقرب حيطة
+    const l = ent.x - b.x, rr = b.x + b.w - ent.x, t = ent.y - b.y, bb = b.y + b.h - ent.y;
+    const m = Math.min(l, rr, t, bb);
+    if (m === l) ent.x = b.x - ent.r; else if (m === rr) ent.x = b.x + b.w + ent.r;
+    else if (m === t) ent.y = b.y - ent.r; else ent.y = b.y + b.h + ent.r;
+    return true;
+  }
+  const nx = dx / d, ny = dy / d, push = ent.r - d;
+  ent.x += nx * push; ent.y += ny * push;
+  const vn = ent.vx * nx + ent.vy * ny;
+  if (vn < 0) { ent.vx -= nx * vn * 1.4; ent.vy -= ny * vn * 1.4; }
+  return true;
+}
+function hitWorld(ent) {
+  let hit = false;
+  const gx0 = Math.floor(ent.x / 300), gy0 = Math.floor(ent.y / 300);
+  for (const b of blocks) {
+    if (b.floor) continue;
+    if (Math.abs(b.x + b.w / 2 - ent.x) > b.w / 2 + 60) continue;
+    if (Math.abs(b.y + b.h / 2 - ent.y) > b.h / 2 + 60) continue;
+    if (resolveBox(ent, b)) hit = true;
+  }
+  return hit;
+}
+
+function updatePlayer(dt) {
+  const inp = readInput();
+  const engLvl = 1 + G.engine * 0.20;
+  const dmgFactor = 1 - G.dmg * 0.0035;            // التلف بيقلل السحب
+  const maxF = 300 * engLvl * clamp(dmgFactor, 0.55, 1);
+  const acc = 430 * engLvl * clamp(dmgFactor, 0.6, 1);
+  const hasFuel = G.fuel > 0;
+
+  // الدركسيون الأول (بالسرعة اللي من الفريم اللي فات)
+  const sp0 = Math.abs(player.fwd || 0);
+  player.steer = lerp(player.steer, inp.steer * 0.62, 1 - Math.pow(0.0004, dt));
+  const turn = player.steer * clamp(sp0 / 45, 0, 1) * ((player.fwd || 0) < 0 ? -1 : 1) * 3.15;
+  player.a += turn * dt;
+
+  // نفكك السرعة على الاتجاه الجديد — هنا بيظهر الانزلاق
+  const dirx = Math.cos(player.a), diry = Math.sin(player.a);
+  let fwd = player.vx * dirx + player.vy * diry;
+  let lat = -player.vx * diry + player.vy * dirx;
+
+  if (inp.g && hasFuel) fwd += acc * dt;
+  if (inp.b) { if (fwd > 2) fwd -= 620 * dt; else fwd -= 200 * dt; }
+
+  fwd -= fwd * (inp.g ? 0.30 : 1.15) * dt;          // مقاومة
+  fwd = clamp(fwd, -100, maxF);
+
+  const grip = inp.b ? 1.9 : 4.4;                    // ثبات الكاوتش
+  lat -= lat * Math.min(1, grip * dt);
+
+  const sp = Math.abs(fwd);
+  player.fwd = fwd;
+  player.vx = dirx * fwd - diry * lat;
+  player.vy = diry * fwd + dirx * lat;
+  player.x += player.vx * dt;
+  player.y += player.vy * dt;
+
+  // حدود العالم والبحر
+  player.x = clamp(player.x, 20, WW - 20);
+  if (player.y < PROM_Y - 40) { player.y = PROM_Y - 40; player.vy = Math.abs(player.vy) * 0.3; }
+  player.y = clamp(player.y, PROM_Y - 40, WH - 20);
+
+  // اصطدام بالمبانٍ
+  const before = Math.hypot(player.vx, player.vy);
+  if (hitWorld(player)) {
+    const after = Math.hypot(player.vx, player.vy);
+    if (before - after > 70) damage((before - after) * 0.045, true);
+    player.bump = 1;
+  }
+  player.bump *= Math.pow(0.02, dt);
+
+  // البنزين
+  if (inp.g && hasFuel) G.fuel = Math.max(0, G.fuel - dt * (0.42 + sp * 0.0032));
+  if (G.fuel <= 0 && sp > 5) G.fuel = 0;
+
+  // تلف مستمر لو البنزين خلص؟ لا — بس تنبيه
+  Audio_.engine(fwd, inp.g);
+}
+
+function damage(amount, sound) {
+  if (amount <= 0) return;
+  G.dmg = clamp(G.dmg + amount, 0, 100);
+  if (sound) Audio_.crash();
+  if (G.dmg > 96) G.dmg = 100;
+  updateHUD();
+}
+/* ---------- المرور ---------- */
+const traffic = [], peds = [], trams = [], rivals = [];
+const CAR_COLORS = ['#c62828', '#1565c0', '#2e7d32', '#424242', '#6d4c41', '#0277bd', '#ef6c00', '#ad1457', '#546e7a', '#f9a825'];
+
+function lightPhase(hi, vi) { return (worldT * 0.083 + hi * 0.17 + vi * 0.31) % 1; }
+function greenH(hi, vi) { return lightPhase(hi, vi) < 0.52; }
+
+function spawnVehicle(kind, axis, ri, dir, s) {
+  const road = axis === 'h' ? HROADS[ri] : VROADS[ri];
+  const size = kind === 'micro' ? { l: 74, w: 30 } : kind === 'tuk' ? { l: 46, w: 26 } : kind === 'taxi' ? { l: 58, w: 26 } : { l: 60, w: 27 };
+  const v = {
+    kind, axis, ri, dir, s, l: size.l, w: size.w,
+    max: kind === 'tuk' ? 120 : kind === 'micro' ? 135 : 150,
+    speed: 60, x: 0, y: 0, a: 0,
+    color: kind === 'taxi' ? '#f2f2f2' : kind === 'micro' ? '#e8e8e8' : pick(CAR_COLORS),
+    honkCd: 0, dead: 0
+  };
+  if (kind === 'taxi') v.max = 165;
+  placeVehicle(v);
+  traffic.push(v);
+  return v;
+}
+function placeVehicle(v) {
+  const off = (v.axis === 'h' ? HROADS[v.ri].h : VROADS[v.ri].w) * 0.23;
+  if (v.axis === 'h') { v.x = v.s; v.y = HROADS[v.ri].y + off * v.dir; v.a = v.dir > 0 ? 0 : Math.PI; }
+  else { v.y = v.s; v.x = VROADS[v.ri].x - off * v.dir; v.a = v.dir > 0 ? Math.PI / 2 : -Math.PI / 2; }
+}
+function initTraffic() {
+  for (const [ri, r] of HROADS.entries()) {
+    const n = ri === 0 ? 9 : 6;
+    for (let i = 0; i < n; i++) {
+      const kinds = ['car', 'taxi', 'taxi', 'micro', 'car', 'tuk'];
+      const dir = i % 2 === 0 ? 1 : -1;
+      spawnVehicle(kinds[i % kinds.length], 'h', ri, dir, 120 + (i * (WW - 240) / n) + rnd(-40, 40));
+    }
+  }
+  for (const [ri, v] of VROADS.entries()) {
+    for (let i = 0; i < 4; i++) {
+      const dir = i % 2 === 0 ? 1 : -1;
+      spawnVehicle(['car', 'taxi', 'micro', 'tuk'][i % 4], 'v', ri, dir, 900 + i * (WH - 1000) / 4 + rnd(-30, 30));
+    }
+  }
+  // ترام أزرق
+  for (const dir of [1, -1]) {
+    trams.push({ axis: 'h', dir, s: dir > 0 ? 300 : 2600, x: 0, y: TRAM_Y, l: 210, w: 30, speed: 95, max: 95 });
+  }
+  for (const t of trams) { t.y = TRAM_Y + (t.dir > 0 ? 24 : -24); t.x = t.s; }
+  // مشاة
+  for (let i = 0; i < 46; i++) spawnPed();
+}
+function spawnPed() {
+  const axis = Math.random() < 0.55 ? 'h' : 'v';
+  let x, y;
+  if (axis === 'h') {
+    const r = HROADS[Math.floor(Math.random() * HROADS.length)];
+    x = rnd(60, WW - 60); y = r.y + (Math.random() < 0.5 ? -1 : 1) * (r.h / 2 + rnd(6, 26));
+  } else {
+    const v = VROADS[Math.floor(Math.random() * VROADS.length)];
+    x = v.x + (Math.random() < 0.5 ? -1 : 1) * (v.w / 2 + rnd(6, 22)); y = rnd(900, WH - 60);
+  }
+  peds.push({ x, y, tx: x, ty: y, sp: rnd(16, 30), col: pick(['#1e88e5', '#8e24aa', '#00897b', '#5d4037', '#455a64', '#c2185b', '#fbc02d']), wait: rnd(0, 2), axis });
+  newPedTarget(peds[peds.length - 1]);
+}
+function newPedTarget(p) {
+  if (Math.random() < 0.30) {   // يعدّي الشارع
+    if (p.axis === 'h') {
+      const r = HROADS.reduce((a, b) => Math.abs(b.y - p.y) < Math.abs(a.y - p.y) ? b : a);
+      p.tx = p.x + rnd(-60, 60); p.ty = r.y + (p.y < r.y ? 1 : -1) * (r.h / 2 + rnd(8, 20));
+    } else {
+      const v = VROADS.reduce((a, b) => Math.abs(b.x - p.x) < Math.abs(a.x - p.x) ? b : a);
+      p.ty = p.y + rnd(-60, 60); p.tx = v.x + (p.x < v.x ? 1 : -1) * (v.w / 2 + rnd(8, 20));
+    }
+  } else if (p.axis === 'h') {
+    const r = HROADS.reduce((a, b) => Math.abs(b.y - p.y) < Math.abs(a.y - p.y) ? b : a);
+    p.tx = clamp(p.x + rnd(-260, 260), 40, WW - 40);
+    p.ty = r.y + (p.y < r.y ? -1 : 1) * (r.h / 2 + rnd(8, 22));
+  } else {
+    const v = VROADS.reduce((a, b) => Math.abs(b.x - p.x) < Math.abs(a.x - p.x) ? a : b);
+    p.ty = clamp(p.y + rnd(-260, 260), 780, WH - 40);
+    p.tx = v.x + (p.x < v.x ? -1 : 1) * (v.w / 2 + rnd(8, 22));
+  }
+}
+function updateTraffic(dt) {
+  // عربيات
+  for (const v of traffic) {
+    let target = v.max;
+    // عربية قدامي؟
+    let gap = 1e9;
+    for (const o of traffic) {
+      if (o === v || o.axis !== v.axis || o.ri !== v.ri || o.dir !== v.dir) continue;
+      const d = (o.s - v.s) * v.dir;
+      if (d > 0 && d < gap) gap = d;
+    }
+    const pd = (player.x - v.x) * Math.cos(v.a) + (player.y - v.y) * Math.sin(v.a);
+    if (pd > 0 && pd < gap + 30) gap = Math.min(gap, pd);
+    if (gap < 150) target = Math.min(target, Math.max(0, (gap - 55) * 1.5));
+    // إشارة مرور
+    const inter = v.axis === 'h' ? VROADS : VROADS;
+    for (let vi = 0; vi < VROADS.length; vi++) {
+      let stopAt;
+      if (v.axis === 'h') {
+        const nx = VROADS[vi].x;
+        const d = (nx - v.x) * v.dir;
+        if (d > 0 && d < 95) { stopAt = d - 44; if (!greenH(v.ri, vi)) target = Math.min(target, Math.max(0, stopAt * 2.2)); }
+      } else {
+        const ny = HROADS[v.ri].y;
+        const d = (ny - v.y) * v.dir;
+        if (d > 0 && d < 95) { stopAt = d - 44; if (greenH(v.ri, vi)) target = Math.min(target, Math.max(0, stopAt * 2.2)); }
+      }
+    }
+    v.speed = lerp(v.speed, target, 1 - Math.pow(0.06, dt));
+    v.s += v.speed * v.dir * dt;
+    if (v.s < -160) v.s = WW + 150;
+    if (v.s > WW + 160) v.s = -150;
+    if (v.axis === 'v') { if (v.s < 760) v.s = WH + 150; if (v.s > WH + 160) v.s = 770; }
+    placeVehicle(v);
+    if (v.honkCd > 0) v.honkCd -= dt;
+  }
+  // الترام
+  for (const t of trams) {
+    t.s += t.speed * t.dir * dt;
+    if (t.s > WW + 260) t.s = -260; if (t.s < -260) t.s = WW + 260;
+    t.x = t.s;
+  }
+  // مشاة
+  for (const p of peds) {
+    if (p.wait > 0) { p.wait -= dt; continue; }
+    const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy);
+    if (d < 6) { p.wait = rnd(0.3, 2.2); newPedTarget(p); continue; }
+    p.x += dx / d * p.sp * dt; p.y += dy / d * p.sp * dt;
+    if (p.x < 30) p.x = 30; if (p.x > WW - 30) p.x = WW - 30;
+  }
+}
+/* تصادم التروسيكل مع المرور والمشاة */
+function playerCollisions(dt) {
+  for (const v of traffic) {
+    const dx = player.x - v.x, dy = player.y - v.y;
+    const rr = 26 + v.l * 0.28;
+    const d2 = dx * dx + dy * dy;
+    if (d2 < rr * rr) {
+      const d = Math.sqrt(d2) || 1;
+      const rel = Math.hypot(player.vx - Math.cos(v.a) * v.speed * v.dir, player.vy - Math.sin(v.a) * v.speed * v.dir);
+      if (rel > 60) { damage(rel * 0.028, true); v.speed *= 0.4; }
+      player.x += dx / d * (rr - d) * 0.7; player.y += dy / d * (rr - d) * 0.7;
+      player.vx *= 0.72; player.vy *= 0.72;
+      if (v.honkCd <= 0) { Audio_.horn(0.12); v.honkCd = 3; }
+      break;
+    }
+  }
+  for (const t of trams) {
+    if (Math.abs(player.y - t.y) < 34 && Math.abs(player.x - t.x) < t.l / 2 + 16) {
+      const rel = Math.hypot(player.vx, player.vy);
+      if (rel > 50) damage(rel * 0.05, true);
+      player.y += (player.y < t.y ? -1 : 1) * 3;
+      player.vx *= 0.6; player.vy *= 0.6;
+      if (rel > 40) Audio_.horn(0.3);
+    }
+  }
+  for (const p of peds) {
+    const dx = player.x - p.x, dy = player.y - p.y;
+    if (dx * dx + dy * dy < 26 * 26) {
+      const sp = Math.hypot(player.vx, player.vy);
+      if (sp > 45) { damage(4, false); Audio_.horn(0.1); }
+      p.x += dx * 0.4; p.y += dy * 0.4; p.wait = 1.2;
+      player.vx *= 0.85; player.vy *= 0.85;
+    }
+  }
+}
+/* ---------- المشاوير ---------- */
+let mission = null;
+const MISSION_TYPES = ['passenger', 'delivery', 'timed', 'race'];
+const MISSION_NAME = { passenger: 'مشوار راكب', delivery: 'توصيل طلب', timed: 'مشوار مستعجل', race: 'سباق تروسيكل' };
+
+function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+function placeNear(minD, maxD) {
+  let best = null, bd = 1e9;
+  for (let i = 0; i < 40; i++) {
+    const p = PLACES[Math.floor(Math.random() * PLACES.length)];
+    const d = dist(p, player);
+    if (d >= minD && d <= maxD) return p;
+    const err = Math.abs(d - (minD + maxD) / 2);
+    if (err < bd) { bd = err; best = p; }
+  }
+  return best;
+}
+function setRoute(target) {
+  const path = findPath(player.x, player.y, target.x, target.y);
+  path.push({ x: target.x, y: target.y });
+  return path;
+}
+function startMission(type) {
+  if (mission) { toast('خلص المشوار اللي في إيدك الأول'); return; }
+  type = type || MISSION_TYPES[Math.floor(Math.random() * 4)];
+  const from = placeNear(260, 1300);
+  let to = PLACES[Math.floor(Math.random() * PLACES.length)];
+  let guard = 0;
+  while (dist(from, to) < 500 && guard++ < 30) to = PLACES[Math.floor(Math.random() * PLACES.length)];
+  const d = dist(from, to);
+  const base = Math.round(22 + d * 0.075);
+  mission = {
+    type, phase: type === 'race' ? 'race' : 'pickup',
+    from, to, reward: Math.round(base * (1 + G.seats * 0.18)),
+    timeLimit: type === 'timed' ? Math.max(45, Math.round(d / 2.4)) : 0,
+    timeLeft: 0, t0: worldT, path: [], idx: 0, done: false,
+    checkpoints: null, cpIdx: 0
+  };
+  if (type === 'timed') mission.timeLeft = mission.timeLimit;
+  if (type === 'race') {
+    mission.checkpoints = raceCheckpoints(from, to);
+    mission.cpIdx = 0;
+    mission.reward = Math.round(base * 1.5 * (1 + G.seats * 0.18));
+    spawnRival(from);
+  }
+  mission.target = type === 'race' ? mission.checkpoints[0] : from;
+  mission.path = setRoute(mission.target);
+  mission.idx = 0;
+  updateHUD();
+  toast(type === 'race' ? 'سباق! الحق التروسيكل التاني' : 'رايح للزبون');
+  Audio_.beep(660, 0.1, 'sine', 0.09);
+}
+function raceCheckpoints(from, to) {
+  const mid = findPath(from.x, from.y, to.x, to.y);
+  const cps = [];
+  if (mid.length >= 3) {
+    cps.push({ x: mid[Math.floor(mid.length / 2)].x, y: mid[Math.floor(mid.length / 2)].y, name: 'نص الطريق' });
+  } else {
+    cps.push({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2, name: 'نص الطريق' });
+  }
+  cps.push({ x: to.x, y: to.y, name: to.name });
+  return cps;
+}
+function spawnRival(from) {
+  rivals.length = 0;
+  rivals.push({ x: player.x + 70, y: player.y + 40, a: player.a, vx: 0, vy: 0, idx: 0, speed: 0,
+    path: setRoute(mission.checkpoints[0]), max: 250 * (1 + G.engine * 0.1), cp: 0, finished: false });
+}
+function updateRival(dt) {
+  for (const r of rivals) {
+    if (!r.path || !r.path.length) continue;
+    const t = r.path[r.idx];
+    if (!t) continue;
+    const dx = t.x - r.x, dy = t.y - r.y, d = Math.hypot(dx, dy);
+    if (d < 60) { r.idx = Math.min(r.idx + 1, r.path.length - 1); continue; }
+    const want = Math.atan2(dy, dx);
+    const diff = angDiff(r.a, want);
+    r.a += clamp(diff, -2.6 * dt, 2.6 * dt);
+    r.speed = lerp(r.speed, r.max * (Math.abs(diff) > 1 ? 0.45 : 1), 1 - Math.pow(0.2, dt));
+    r.x += Math.cos(r.a) * r.speed * dt;
+    r.y += Math.sin(r.a) * r.speed * dt;
+  }
+}
+function updateMission(dt) {
+  if (!mission) return;
+  if (mission.type === 'timed' && mission.phase !== 'done') {
+    mission.timeLeft -= dt;
+    if (mission.timeLeft <= 0) { failMission('الوقت خلص!'); return; }
+  }
+  const tgt = mission.target;
+  const d = Math.hypot(player.x - tgt.x, player.y - tgt.y);
+  // تحديث المسار لو بعدنا عن الخط
+  const sp = Math.hypot(player.vx, player.vy);
+  if (d < 95 && sp < 65) {
+    if (mission.type === 'race') {
+      mission.cpIdx++;
+      Audio_.beep(880, 0.12, 'sine', 0.11);
+      if (mission.cpIdx >= mission.checkpoints.length) { completeMission(); return; }
+      mission.target = mission.checkpoints[mission.cpIdx];
+      mission.path = setRoute(mission.target); mission.idx = 0;
+      toast('نقطة! كمّل');
+      updateHUD();
+    } else if (mission.phase === 'pickup') {
+      mission.phase = 'dropoff';
+      mission.target = mission.to;
+      mission.path = setRoute(mission.to); mission.idx = 0;
+      toast(mission.type === 'delivery' ? 'استلمت الطلب — وديه' : 'الراكب ركب — يلا بينا');
+      Audio_.beep(720, 0.12, 'sine', 0.1);
+      updateHUD();
+    } else if (mission.phase === 'dropoff') {
+      completeMission(); return;
+    }
+  }
+  // تقدم مؤشر المسار
+  while (mission.path && mission.idx < mission.path.length - 1 && Math.hypot(player.x - mission.path[mission.idx].x, player.y - mission.path[mission.idx].y) < 90) mission.idx++;
+}
+function completeMission() {
+  const m = mission;
+  let pay = m.reward;
+  const used = worldT - m.t0;
+  if (m.type === 'timed' && m.timeLeft > m.timeLimit * 0.35) pay = Math.round(pay * 1.25);
+  G.money += pay; G.earned += pay; G.trips++;
+  Audio_.coin();
+  toast('تم! خدت ' + pay + ' جنيه');
+  mission = null; rivals.length = 0;
+  updateHUD(); saveGame();
+  checkChapter();
+  document.getElementById('missionBtn').disabled = false;
+}
+function failMission(why) {
+  Audio_.fail();
+  toast('' + why);
+  mission = null; rivals.length = 0;
+  updateHUD(); saveGame();
+}
+
+/* ---------- فصول القصة ---------- */
+const CHAPTERS = [
+  { t: 'الفصل الأول: البداية', g: 'معاك تروسيكل قديم ومبلغ بسيط. اشتغل، غطّي البنزين والصيانة، وكمّل 5 مشاوير واجمع 500 جنيه.',
+    goal: '5 مشاوير و 500 جنيه',
+    prog: () => Math.min((G.trips / 5), (G.earned / 500), 1) },
+  { t: 'الفصل الثاني: الشهرة', g: 'أهل المنطقة عرفوك، والمحلات والزبائن بقوا بيطلبوك. كمّل 20 مشوار واجمع 2500 جنيه.',
+    goal: '20 مشوار و 2500 جنيه',
+    prog: () => Math.min((G.trips / 20), (G.earned / 2500), 1) },
+  { t: 'الفصل الثالث: التطوير', g: 'وقت التطوير: طوّر الموتور والكراسي لآخر مستوى، وكمّل 40 مشوار. (الجراج والسواقين في تحديث جاي)',
+    goal: 'موتور 3/3 + كراسي 3/3 + 40 مشوار',
+    prog: () => Math.min((G.engine / 3), (G.seats / 3), (G.trips / 40), 1) },
+  { t: 'الفصل الرابع: أسطورة إسكندرية', g: 'تبقى صاحب أكبر شركة نقل وتوصيل في المدينة. كمّل 100 مشوار واجمع 20000 جنيه.',
+    goal: '100 مشوار و 20000 جنيه',
+    prog: () => Math.min((G.trips / 100), (G.earned / 20000), 1) }
+];
+function chapterState() {
+  const i = clamp(G.chapter | 0, 0, 3);
+  return { i, done: i >= CHAPTERS.length, prog: CHAPTERS[i].prog() };
+}
+function checkChapter() {
+  const st = chapterState();
+  if (st.done) return;
+  if (st.prog >= 0.999) {
+    const ch = CHAPTERS[st.i];
+    G.chapter = st.i + 1;
+    saveGame();
+    Audio_.coin();
+    const nxt = CHAPTERS[G.chapter];
+    document.getElementById('chapTitle').textContent = 'خلصت ' + ch.t;
+    document.getElementById('chapText').innerHTML = (nxt
+      ? 'دخلت <b>' + nxt.t + '</b><br>' + nxt.g
+      : 'وصلت لآخر القصة المتاحة دلوقتي. كمّل مشاوير وطوّر عربيتك، والتحديث الجاي هيزوّد جراج وسواقين.');
+    document.getElementById('chapScr').classList.add('show');
+    paused = true;
+    buildStory();
+  }
+}
+function buildStory() {
+  const box = document.getElementById('storyList');
+  if (!box) return;
+  const st = chapterState();
+  box.innerHTML = '';
+  CHAPTERS.forEach((ch, i) => {
+    const d = document.createElement('div');
+    const cls = i < st.i ? 'chap' : i === st.i ? 'chap now' : 'chap lock';
+    const badge = i < st.i ? 'خلص' : i === st.i ? 'دلوقتي' : 'مقفول';
+    const pr = Math.round((i < st.i ? 1 : i === st.i ? ch.prog() : 0) * 100);
+    d.className = cls;
+    d.innerHTML = '<div class="h"><span class="n">' + ch.t + '</span><span class="b">' + badge + '</span></div>' +
+      '<div class="g">' + ch.g + '</div>' +
+      '<div class="g" style="opacity:.7;font-size:12px">الهدف: ' + ch.goal + '</div>' +
+      '<div class="p"><i style="width:' + pr + '%"></i></div>';
+    box.appendChild(d);
+  });
+}
+document.getElementById('storyBtn').addEventListener('click', () => {
+  document.getElementById('pauseScr').classList.remove('show');
+  buildStory();
+  document.getElementById('storyScr').classList.add('show');
+});
+document.getElementById('closeStory').addEventListener('click', () => {
+  document.getElementById('storyScr').classList.remove('show');
+  document.getElementById('pauseScr').classList.add('show');
+  paused = true;
+});
+document.getElementById('chapNext').addEventListener('click', () => {
+  document.getElementById('chapScr').classList.remove('show');
+  paused = false;
+  updateHUD();
+});
+
+/* ---------- واجهة اللعبة ---------- */
+function updateHUD() {
+  document.getElementById('money').textContent = Math.round(G.money);
+  const spd = document.getElementById('speed');
+  if (spd) spd.textContent = Math.round(Math.abs(Math.hypot(player.vx, player.vy)) * 0.36);
+  document.querySelector('#fuelbar>i').style.width = clamp(G.fuel, 0, 100) + '%';
+  document.querySelector('#dmgbar>i').style.width = clamp(100 - G.dmg, 0, 100) + '%';
+  const st = chapterState();
+  const cn = document.getElementById('chapNum'), cnm = document.getElementById('chapName');
+  if (cn) {
+    cn.textContent = (st.done ? 4 : st.i + 1) + '/4';
+    cnm.textContent = st.done ? 'خلصت القصة' : CHAPTERS[st.i].t.replace('الفصل ', '');
+  }
+  const box = document.getElementById('mission');
+  if (mission) {
+    box.style.display = 'block';
+    const d = Math.round(Math.hypot(player.x - mission.target.x, player.y - mission.target.y) / 4);
+    let line = '';
+    if (mission.type === 'race') line = 'سباق — نقطة ' + (mission.cpIdx + 1) + ' من ' + mission.checkpoints.length;
+    else if (mission.phase === 'pickup') line = (mission.type === 'delivery' ? 'استلام من: ' : 'زبون في: ') + mission.from.name;
+    else line = (mission.type === 'delivery' ? 'توصيل لـ: ' : 'رايح لـ: ') + mission.to.name;
+    let sub = 'المسافة ' + d + ' متر · المكافأة ' + mission.reward + ' ج.م';
+    if (mission.type === 'timed') sub += ' · الوقت ' + Math.max(0, Math.ceil(mission.timeLeft)) + 'ث';
+    box.innerHTML = line + '<span class="sub">' + sub + '</span>';
+  } else box.style.display = 'none';
+}
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function toggleMute() {
+  G.muted = !G.muted;
+  Audio_.setMuted(G.muted);
+  document.getElementById('muteBtn').textContent = G.muted ? '🔇' : '🔊';
+  saveGame();
+}
+document.getElementById('muteBtn').addEventListener('click', toggleMute);
+document.getElementById('missionBtn').addEventListener('click', () => { Audio_.init(); Audio_.resume(); startMission(); });
+/* ---------- الورشة ---------- */
+const ENGINE_PRICES = [140, 260, 420];
+const SEAT_PRICES = [110, 200, 330];
+const PAINT_PRICE = 70;
+function shopRow(title, desc, price, btnText, disabled, onBuy) {
+  const row = document.createElement('div');
+  row.className = 'item';
+  row.innerHTML = '<div class="txt"><div class="t">' + title + '</div><div class="d">' + desc + '</div></div>';
+  const b = document.createElement('button');
+  b.textContent = btnText;
+  b.disabled = !!disabled;
+  b.addEventListener('click', () => { onBuy(); buildShop(); updateHUD(); saveGame(); });
+  row.appendChild(b);
+  return row;
+}
+function buildShop() {
+  const list = document.getElementById('shopList');
+  if (!list) return;
+  list.innerHTML = '';
+  document.getElementById('shopMoney').textContent = Math.round(G.money) + ' ج.م في جيبك';
+  const money = Math.round(G.money);
+
+  const engNext = ENGINE_PRICES[G.engine];
+  list.appendChild(shopRow('موتور أقوى — مستوى ' + (G.engine + 1) + '/3',
+    'سرعة وسحب أحسن. السرعة القصوى دلوقتي ' + Math.round(265 * (1 + G.engine * 0.20)) + '.',
+    engNext, G.engine >= 3 ? 'أقصى حاجة' : money >= engNext ? 'اشتري' : 'فلوسك قليلة',
+    G.engine >= 3 || money < engNext,
+    () => { if (G.engine >= 3 || G.money < engNext) return; G.money -= engNext; G.engine++; Audio_.buy(); toast('الموتور بقى أقوى!'); }));
+
+  const seatNext = SEAT_PRICES[G.seats];
+  list.appendChild(shopRow('كراسي مريحة — مستوى ' + (G.seats + 1) + '/3',
+    'المشوار بيدفع أكتر. الزيادة اللي هتاخدها: +' + ((G.seats + 1) * 18) + '%.',
+    seatNext, G.seats >= 3 ? 'أقصى حاجة' : money >= seatNext ? 'اشتري' : 'فلوسك قليلة',
+    G.seats >= 3 || money < seatNext,
+    () => { if (G.seats >= 3 || G.money < seatNext) return; G.money -= seatNext; G.seats++; Audio_.buy(); toast('الكراسي بقت مريحة!'); }));
+
+  list.appendChild(shopRow('سماعات وكاسيت', G.speakers ? 'شغّالة — الموسيقى بتشتغل وانت ماشي.' : 'موسيقى في التروسيكل على طول الطريق.',
+    G.speakers ? 0 : 160, G.speakers ? 'خلاص عندك' : money >= 160 ? 'اشتري' : 'فلوسك قليلة',
+    !!G.speakers || money < 160,
+    () => { if (G.speakers || G.money < 160) return; G.money -= 160; G.speakers = 1; Audio_.musicOn(true); Audio_.buy(); toast('السماعات اشتغلت'); }));
+
+  const fuelCost = Math.ceil((100 - G.fuel) * 0.9);
+  list.appendChild(shopRow('تفويل التانك', 'التانك فيه ' + Math.round(G.fuel) + '% — التفويل الكامل ' + fuelCost + ' ج.م.',
+    fuelCost, G.fuel >= 99.5 ? 'التانك مليان' : money >= fuelCost ? 'فوّل' : 'فلوسك قليلة',
+    G.fuel >= 99.5 || money < fuelCost,
+    () => { if (G.fuel >= 99.5 || G.money < fuelCost) return; G.money -= fuelCost; G.fuel = 100; Audio_.beep(520, 0.15, 'sine', 0.1); toast('التانك مليان'); }));
+
+  const fixCost = Math.ceil(G.dmg * 1.1);
+  list.appendChild(shopRow('تصليح', 'التلف ' + Math.round(G.dmg) + '% — التصليح الكامل ' + fixCost + ' ج.م.',
+    fixCost, G.dmg < 1 ? 'مفيهاش حاجة' : money >= fixCost ? 'صلّح' : 'فلوسك قليلة',
+    G.dmg < 1 || money < fixCost,
+    () => { if (G.dmg < 1 || G.money < fixCost) return; G.money -= fixCost; G.dmg = 0; Audio_.beep(440, 0.18, 'triangle', 0.1); toast('التروسيكل بقى زي الفل'); }));
+
+  const paintBox = document.createElement('div');
+  paintBox.className = 'item';
+  paintBox.style.flexDirection = 'column';
+  paintBox.innerHTML = '<div class="txt" style="text-align:center;width:100%"><div class="t">🎨 لون العربية</div><div class="d">' + (G.paint === 0 ? 'اللون الأصلي' : 'لون مخصوص') + ' — ' + PAINT_PRICE + ' ج.م للون</div></div>';
+  const sw = document.createElement('div'); sw.className = 'swatches';
+  PAINTS.forEach((c, i) => {
+    const s = document.createElement('div');
+    s.className = 'sw' + (G.paint === i ? ' sel' : '');
+    s.style.background = c;
+    s.addEventListener('click', () => {
+      if (G.paint === i) return;
+      if (G.money < PAINT_PRICE) { toast('فلوسك قليلة'); return; }
+      G.money -= PAINT_PRICE; G.paint = i; Audio_.buy(); buildShop(); updateHUD(); saveGame();
+    });
+    sw.appendChild(s);
+  });
+  paintBox.appendChild(sw);
+  list.appendChild(paintBox);
+}
+function openShop() {
+  buildShop();
+  document.getElementById('shopScr').classList.add('show');
+  paused = true;
+}
+function closeShop() {
+  document.getElementById('shopScr').classList.remove('show');
+  paused = false;
+  saveGame();
+}
+document.getElementById('closeShop').addEventListener('click', closeShop);
+document.getElementById('shopBtn2').addEventListener('click', () => { document.getElementById('pauseScr').classList.remove('show'); openShop(); });
+
+/* ---------- الإيقاف والبداية ---------- */
+let paused = true;
+function togglePause() {
+  if (!G.started) return;
+  paused = !paused;
+  document.getElementById('pauseScr').classList.toggle('show', paused);
+  if (paused) {
+    document.getElementById('pauseStats').textContent =
+      'معاك ' + Math.round(G.money) + ' ج.م · مشاوير: ' + G.trips + ' · إجمالي الأرباح: ' + Math.round(G.earned) + ' ج.م';
+    saveGame();
+  }
+}
+document.getElementById('pauseBtn').addEventListener('click', togglePause);
+document.getElementById('resumeBtn').addEventListener('click', togglePause);
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('تبدأ اللعبة من الأول؟ كل الفلوس والتطويرات هتتمسح.')) {
+    resetGame();
+    document.getElementById('pauseScr').classList.remove('show');
+    paused = false;
+  }
+});
+document.getElementById('startBtn').addEventListener('click', () => {
+  Audio_.init(); Audio_.resume();
+  if (G.speakers) Audio_.musicOn(true);
+  document.getElementById('startScr').classList.remove('show');
+  G.started = true; paused = false;
+  toast('يلا بينا في شوارع إسكندرية');
+  saveGame();
+});
+setInterval(() => { if (G.started) saveGame(); }, 12000);
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.started) saveGame(); });
+/* ---------- الكاميرا والرسم ---------- */
+const cam = { x: 1150, y: 830, zoom: 1 };
+let view = { x0: 0, y0: 0, x1: 0, y1: 0 };
+
+function updateCamera(dt) {
+  const targetZoom = clamp(Math.min(VW, VH) / 560, 0.62, 1.15);
+  cam.zoom = lerp(cam.zoom, targetZoom, 1 - Math.pow(0.02, dt));
+  const leadX = player.x + player.vx * 0.34;
+  const leadY = player.y + player.vy * 0.34;
+  cam.x = lerp(cam.x, leadX, 1 - Math.pow(0.0008, dt));
+  cam.y = lerp(cam.y, leadY, 1 - Math.pow(0.0008, dt));
+  const hw = VW / cam.zoom / 2, hh = VH / cam.zoom / 2;
+  cam.x = clamp(cam.x, hw - 260, WW - hw + 260);
+  cam.y = clamp(cam.y, hh - 300, WH - hh + 300);
+  view = { x0: cam.x - hw - 40, y0: cam.y - hh - 40, x1: cam.x + hw + 40, y1: cam.y + hh + 40 };
+}
+function vis(x, y, w, h) { return !(x > view.x1 || x + w < view.x0 || y > view.y1 || y + h < view.y0); }
+function nightAmount() {
+  const sun = Math.cos((G.tod - 0.5) * TAU);
+  return clamp(-sun * 1.15 + 0.28, 0, 1);
+}
+function roundRect(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+function drawSea() {
+  const night = nightAmount();
+  const g = ctx.createLinearGradient(0, 0, 0, SEA_Y);
+  g.addColorStop(0, night > 0.4 ? '#0a2033' : '#1f7fa8');
+  g.addColorStop(1, night > 0.4 ? '#123a4d' : '#59c4d6');
+  ctx.fillStyle = g;
+  ctx.fillRect(view.x0, view.y0 - 10, view.x1 - view.x0, SEA_Y - view.y0 + 10);
+  // موج
+  ctx.strokeStyle = 'rgba(255,255,255,' + (0.22 + night * 0.05) + ')';
+  ctx.lineWidth = 2.5;
+  const step = 70;
+  for (let y = 40; y < SEA_Y - 10; y += 44) {
+    ctx.beginPath();
+    for (let x = Math.floor(view.x0 / step) * step; x < view.x1; x += step) {
+      const ph = Math.sin(worldT * 0.9 + x * 0.02 + y * 0.05) * 5;
+      ctx.moveTo(x, y + ph);
+      ctx.quadraticCurveTo(x + step / 2, y + ph - 7, x + step, y + ph);
+    }
+    ctx.stroke();
+  }
+  // شط رملي
+  ctx.fillStyle = night > 0.4 ? '#8a7c5e' : '#f0dfae';
+  ctx.fillRect(view.x0, SEA_Y, view.x1 - view.x0, PROM_Y - SEA_Y - 24);
+  // رصيف الكورنيش
+  ctx.fillStyle = night > 0.4 ? '#5b6270' : '#c9c4b6';
+  ctx.fillRect(view.x0, PROM_Y - 24, view.x1 - view.x0, 24);
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(view.x0, PROM_Y - 24); ctx.lineTo(view.x1, PROM_Y - 24); ctx.stroke();
+}
+
+function drawRoads() {
+  const night = nightAmount();
+  const asphalt = night > 0.45 ? '#232b36' : '#4a4f57';
+  const walk = night > 0.45 ? '#6b6f74' : '#c4bfae';
+  // الكتل والأرصفة
+  for (const b of blocks) {
+    if (!b.floor || !vis(b.x, b.y, b.w, b.h)) continue;
+    ctx.fillStyle = night > 0.45 ? '#3a4148' : '#a8a496';
+    ctx.fillRect(b.x - 14, b.y - 14, b.w + 28, b.h + 28);
+  }
+  // شوارع أفقية
+  for (const r of HROADS) {
+    if (!vis(view.x0, r.y - r.h / 2, view.x1 - view.x0, r.h)) continue;
+    ctx.fillStyle = asphalt;
+    ctx.fillRect(view.x0, r.y - r.h / 2, view.x1 - view.x0, r.h);
+    // خطوط
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3;
+    ctx.setLineDash([26, 26]);
+    ctx.beginPath(); ctx.moveTo(view.x0, r.y); ctx.lineTo(view.x1, r.y); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // شوارع رأسية
+  for (const v of VROADS) {
+    if (!vis(v.x - v.w / 2, view.y0, v.w, view.y1 - view.y0)) continue;
+    ctx.fillStyle = asphalt;
+    ctx.fillRect(v.x - v.w / 2, Math.max(view.y0, PROM_Y - 6), v.w, view.y1 - Math.max(view.y0, PROM_Y - 6));
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3;
+    ctx.setLineDash([24, 24]);
+    ctx.beginPath(); ctx.moveTo(v.x, Math.max(view.y0, PROM_Y)); ctx.lineTo(v.x, view.y1); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // خطوط الترام (قضبان)
+  ctx.strokeStyle = night > 0.45 ? '#8b929c' : '#9aa0a8'; ctx.lineWidth = 3;
+  for (const dy of [-26, 26]) {
+    if (!vis(view.x0, TRAM_Y + dy - 4, view.x1 - view.x0, 8)) continue;
+    ctx.beginPath(); ctx.moveTo(view.x0, TRAM_Y + dy); ctx.lineTo(view.x1, TRAM_Y + dy); ctx.stroke();
+  }
+  // ممرات المشاة عند التقاطعات
+  ctx.fillStyle = 'rgba(255,255,255,.6)';
+  for (const h of HROADS) for (const v of VROADS) {
+    for (const side of [-1, 1]) {
+      const cx = v.x + side * (v.w / 2 + 16);
+      if (!vis(cx - 22, h.y - h.h / 2, 44, h.h)) continue;
+      for (let i = 0; i < 5; i++) {
+        ctx.fillRect(cx - 20 + i * 9, h.y - h.h / 2 + 12, 6, h.h - 24);
+      }
+    }
+  }
+  // إشارات المرور
+  for (let hi = 0; hi < HROADS.length; hi++) for (let vi = 0; vi < VROADS.length; vi++) {
+    const x = VROADS[vi].x + VROADS[vi].w / 2 + 12, y = HROADS[hi].y - HROADS[hi].h / 2 - 14;
+    if (!vis(x - 10, y - 26, 20, 40)) continue;
+    ctx.fillStyle = '#1b1f26';
+    roundRect(ctx, x - 6, y - 22, 12, 30, 4); ctx.fill();
+    const gh = greenH(hi, vi);
+    ctx.fillStyle = gh ? 'rgba(80,220,120,.25)' : '#ff4d4d';
+    ctx.beginPath(); ctx.arc(x, y - 15, 4, 0, TAU); ctx.fill();
+    ctx.fillStyle = gh ? '#4de07a' : 'rgba(80,220,120,.22)';
+    ctx.beginPath(); ctx.arc(x, y - 3, 4, 0, TAU); ctx.fill();
+  }
+}
+function drawBuildings() {
+  const night = nightAmount();
+  for (const b of blocks) {
+    if (b.floor || !vis(b.x - 20, b.y - 40, b.w + 40, b.h + 60)) continue;
+    const hgt = 5 + b.floors * 3.4;
+    const face = shadeColor(b.color, -0.22 - night * 0.16);
+    // ظل
+    ctx.fillStyle = 'rgba(0,0,0,' + (0.16 + night * 0.12) + ')';
+    ctx.fillRect(b.x + 6, b.y + 7, b.w, b.h + hgt);
+    // الوش الجنوبي
+    ctx.fillStyle = face;
+    ctx.fillRect(b.x, b.y + b.h - hgt, b.w, hgt);
+    // شبابيك على الوش
+    const lit = night > 0.35;
+    const cols = Math.max(2, Math.floor(b.w / 22));
+    for (let c = 0; c < cols; c++) {
+      const wx = b.x + 5 + c * (b.w - 10) / cols;
+      const ww = Math.min(11, (b.w - 10) / cols - 3);
+      if (ww < 2) continue;
+      for (let r = 0; r < Math.max(1, Math.floor(hgt / 7)); r++) {
+        ctx.fillStyle = lit ? (Math.sin(b.seed + c * 3.1 + r) > -0.25 ? 'rgba(255,214,130,.95)' : 'rgba(40,55,75,.85)') : 'rgba(35,50,70,.5)';
+        ctx.fillRect(wx, b.y + b.h - hgt + 2 + r * 6.5, ww, 4);
+      }
+    }
+    // السطح
+    ctx.fillStyle = shadeColor(b.color, night * -0.3);
+    ctx.fillRect(b.x, b.y - hgt, b.w, b.h);
+    ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 1.2;
+    ctx.strokeRect(b.x + .5, b.y - hgt + .5, b.w - 1, b.h - 1);
+    ctx.strokeStyle = 'rgba(255,255,255,.14)';
+    ctx.strokeRect(b.x + 4, b.y - hgt + 4, b.w - 8, b.h - 8);
+    // تفاصيل السطح: تانك مياه / تكييف / طبق دش
+    const rx = b.x + 9 + (b.seed % 7) * 3, ry = b.y - hgt + 10 + (b.seed % 5) * 4;
+    if (b.w > 46 && b.h > 46) {
+      ctx.fillStyle = shadeColor(b.color, -0.42);
+      ctx.beginPath(); ctx.arc(rx, ry, 5, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(230,230,235,.85)';
+      ctx.beginPath(); ctx.arc(rx, ry, 3.4, 0, TAU); ctx.fill();
+      if (b.seed % 3 === 0) {
+        ctx.fillStyle = shadeColor(b.color, -0.3);
+        ctx.fillRect(b.x + b.w - 22, b.y - hgt + 10, 12, 9);
+      }
+      if (b.seed % 4 === 0) {
+        ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(b.x + 8, b.y + b.h - hgt - 12); ctx.lineTo(b.x + b.w - 8, b.y + b.h - hgt - 12); ctx.stroke();
+        for (let i = 0; i < 4; i++) {
+          ctx.fillStyle = ['#e57373', '#64b5f6', '#fff59d', '#a5d6a7'][(b.seed + i) % 4];
+          ctx.fillRect(b.x + 12 + i * (b.w - 20) / 4, b.y + b.h - hgt - 11, 6, 7);
+        }
+      }
+    }
+    // لافتة المحل
+    if (b.sign && b.w > 58) {
+      const sw = Math.min(b.w - 10, 104);
+      const sx = b.x + 5, sy = b.y + b.h - hgt - 13;
+      ctx.fillStyle = ['#b33a3a', '#1f6f8b', '#2f7d4f', '#a2641f'][b.seed % 4];
+      ctx.fillRect(sx, sy, sw, 12);
+      ctx.save();
+      ctx.translate(sx + sw / 2, sy + 6); ctx.rotate(camRot + Math.PI / 2);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 9.5px "Noto Naskh Arabic",Tahoma,Arial';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.direction = 'rtl';
+      ctx.fillText(b.sign, 0, 0, sw - 6);
+      ctx.restore();
+    }
+  }
+}
+function shadeColor(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  r = clamp(Math.round(r * (1 + amt)), 0, 255);
+  g = clamp(Math.round(g * (1 + amt)), 0, 255);
+  b = clamp(Math.round(b * (1 + amt)), 0, 255);
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+function drawProps() {
+  const night = nightAmount();
+  for (const p of props) {
+    if (!vis(p.x - 40, p.y - 70, 80, 110)) continue;
+    if (p.t === 'palm') {
+      const s = p.s || 1;
+      ctx.strokeStyle = night > 0.4 ? '#5a4632' : '#8a6b46';
+      ctx.lineWidth = 4 * s;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, p.y - 34 * s); ctx.stroke();
+      ctx.fillStyle = night > 0.4 ? '#1f5a3a' : '#2e8b57';
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * TAU + 0.3;
+        ctx.beginPath();
+        ctx.ellipse(p.x + Math.cos(a) * 13 * s, p.y - 34 * s + Math.sin(a) * 9 * s, 15 * s, 6 * s, a, 0, TAU);
+        ctx.fill();
+      }
+    } else if (p.t === 'bench') {
+      ctx.fillStyle = night > 0.4 ? '#4a3b2a' : '#8d6239';
+      ctx.fillRect(p.x - 14, p.y - 4, 28, 8);
+    } else if (p.t === 'kiosk') {
+      ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(p.x - 17, p.y - 13, 36, 30);
+      ctx.fillStyle = night > 0.4 ? '#3d4b57' : '#dfe6ea';
+      ctx.fillRect(p.x - 18, p.y - 16, 36, 26);
+      ctx.fillStyle = ['#c0392b', '#2980b9', '#27ae60'][Math.abs(p.x | 0) % 3];
+      ctx.fillRect(p.x - 20, p.y - 20, 40, 7);
+      if (night > 0.4) { ctx.fillStyle = 'rgba(255,220,140,.75)'; ctx.fillRect(p.x - 14, p.y - 12, 28, 6); }
+    } else if (p.t === 'lamp') {
+      ctx.fillStyle = night > 0.4 ? '#39424d' : '#6a737d';
+      ctx.fillRect(p.x - 2, p.y - 22, 4, 24);
+      const lit = night;
+      if (lit > 0.15) {
+        const g = ctx.createRadialGradient(p.x, p.y - 24, 2, p.x, p.y - 24, 70);
+        g.addColorStop(0, 'rgba(255,225,150,' + (0.5 * lit) + ')');
+        g.addColorStop(1, 'rgba(255,225,150,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(p.x, p.y - 24, 70, 0, TAU); ctx.fill();
+      }
+      ctx.fillStyle = night > 0.4 ? '#ffe6a0' : '#cfd6dd';
+      ctx.beginPath(); ctx.arc(p.x, p.y - 24, 4, 0, TAU); ctx.fill();
+    }
+  }
+}
+
+/* ---------- الأماكن المشهورة ---------- */
+function label(text, x, y, size, color) {
+  const sz = size || 13;
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(camRot + Math.PI / 2);
+  ctx.font = 'bold ' + sz + 'px "Noto Naskh Arabic",Tahoma,Arial';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.direction = 'rtl';
+  const w = ctx.measureText(text).width + 14;
+  ctx.fillStyle = 'rgba(10,20,32,.72)';
+  roundRect(ctx, -w / 2, -sz * 0.85, w, sz * 1.7, 6); ctx.fill();
+  ctx.fillStyle = color || '#fff';
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+}
+function drawLandmarks() {
+  const night = nightAmount();
+  for (const p0 of PLACES) {
+    const p = { x: p0.dx !== undefined ? p0.dx : p0.x, y: p0.dy !== undefined ? p0.dy : p0.y, kind: p0.kind, name: p0.name };
+    if (!vis(p.x - 180, p.y - 180, 360, 360)) continue;
+    switch (p.kind) {
+      case 'raml': {
+        ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(p.x - 74, p.y - 44, 152, 96);
+        ctx.fillStyle = night > .4 ? '#8d7f63' : '#e6d9b8'; ctx.fillRect(p.x - 78, p.y - 52, 156, 92);
+        ctx.fillStyle = night > .4 ? '#6d6350' : '#c8b992'; ctx.fillRect(p.x - 78, p.y + 26, 156, 14);
+        ctx.fillStyle = '#8d6e63'; ctx.fillRect(p.x - 12, p.y - 92, 24, 46);
+        ctx.fillStyle = night > .4 ? '#f0d98a' : '#fff3c4';
+        ctx.beginPath(); ctx.arc(p.x, p.y - 96, 15, 0, TAU); ctx.fill();
+        ctx.strokeStyle = '#5d4037'; ctx.lineWidth = 2; ctx.stroke();
+        label('محطة الرمل', p.x, p.y + 8, 14, '#2b2118');
+        break;
+      }
+      case 'mansheya': {
+        ctx.fillStyle = night > .4 ? '#5c6672' : '#cfcabb';
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, 86, 66, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = night > .4 ? '#8a7f66' : '#ded2b4';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 30, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#b0894a'; ctx.fillRect(p.x - 8, p.y - 56, 16, 56);
+        ctx.beginPath(); ctx.arc(p.x, p.y - 60, 12, 0, TAU); ctx.fill();
+        label('ميدان المنشية', p.x, p.y + 40, 14, '#2b2118');
+        break;
+      }
+      case 'stanley': {
+        ctx.fillStyle = 'rgba(30,40,55,.35)';
+        ctx.fillRect(p.x - 150, p.y - 150, 300, 190);
+        ctx.fillStyle = night > .4 ? '#7d8590' : '#e4e0d2';
+        ctx.fillRect(p.x - 140, p.y - 140, 280, 170);
+        ctx.fillStyle = night > .4 ? '#5f6873' : '#c3bfae';
+        for (let i = 0; i < 5; i++) ctx.fillRect(p.x - 130 + i * 56, p.y - 128, 44, 146);
+        ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(p.x - 140, p.y - 40); ctx.lineTo(p.x + 140, p.y - 40); ctx.stroke();
+        label('كوبري ستانلي', p.x, p.y - 60, 15, '#12293d');
+        break;
+      }
+      case 'library': {
+        ctx.fillStyle = 'rgba(0,0,0,.2)';
+        ctx.beginPath(); ctx.ellipse(p.x + 8, p.y + 12, 92, 44, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = night > .4 ? '#3b5568' : '#8fb6c9';
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, 90, 42, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = night > .4 ? '#2d4353' : '#6f9db5';
+        ctx.beginPath(); ctx.ellipse(p.x, p.y - 6, 74, 32, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.5)';
+        for (let i = 0; i < 7; i++) ctx.fillRect(p.x - 62 + i * 19, p.y - 22, 10, 32);
+        label('مكتبة الإسكندرية', p.x, p.y + 50, 14, '#12293d');
+        break;
+      }
+      case 'mosque': {
+        ctx.fillStyle = night > .4 ? '#6b6555' : '#e8dfc6';
+        ctx.fillRect(p.x - 62, p.y - 40, 124, 80);
+        ctx.fillStyle = night > .4 ? '#4e6b5f' : '#7fb0a0';
+        ctx.beginPath(); ctx.arc(p.x, p.y - 40, 34, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#c9a94e';
+        ctx.fillRect(p.x - 58, p.y - 96, 12, 56); ctx.fillRect(p.x + 46, p.y - 96, 12, 56);
+        ctx.beginPath(); ctx.arc(p.x - 52, p.y - 100, 7, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x + 52, p.y - 100, 7, 0, TAU); ctx.fill();
+        label('مسجد أبو العباس', p.x, p.y + 10, 13, '#2b2118');
+        break;
+      }
+      case 'market': {
+        for (let i = 0; i < 4; i++) {
+          const sx = p.x - 90 + i * 48, sy = p.y - 10;
+          ctx.fillStyle = ['#c0392b', '#2980b9', '#27ae60', '#e67e22'][i];
+          ctx.beginPath(); ctx.moveTo(sx - 20, sy); ctx.lineTo(sx + 20, sy); ctx.lineTo(sx + 14, sy - 18); ctx.lineTo(sx - 14, sy - 18); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = night > .4 ? '#5a4a38' : '#a9835c'; ctx.fillRect(sx - 16, sy, 32, 16);
+        }
+        label('سوق الأنفوشي', p.x, p.y + 34, 13, '#12293d');
+        break;
+      }
+      case 'fort': {
+        ctx.fillStyle = night > .4 ? '#6f6455' : '#d9cdb2';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 52, 0, TAU); ctx.fill();
+        ctx.fillStyle = night > .4 ? '#584f43' : '#c0b195';
+        for (let i = 0; i < 10; i++) {
+          const a = i / 10 * TAU;
+          ctx.fillRect(p.x + Math.cos(a) * 48 - 6, p.y + Math.sin(a) * 48 - 6, 12, 12);
+        }
+        ctx.fillStyle = night > .4 ? '#4a4338' : '#b5a68a';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 30, 0, TAU); ctx.fill();
+        label('قلعة قايتباي', p.x, p.y + 70, 13, '#12293d');
+        break;
+      }
+      case 'station': {
+        ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(p.x - 76, p.y - 30, 156, 76);
+        ctx.fillStyle = night > .4 ? '#7c7263' : '#e3d9c2'; ctx.fillRect(p.x - 80, p.y - 38, 160, 70);
+        ctx.fillStyle = night > .4 ? '#4a5a66' : '#8fa9b8'; ctx.fillRect(p.x - 60, p.y - 60, 120, 26);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Tahoma'; ctx.textAlign = 'center';
+        label('محطة مصر', p.x, p.y + 12, 13, '#2b2118');
+        break;
+      }
+      case 'cafe': {
+        for (let i = 0; i < 3; i++) {
+          const cx = p.x - 60 + i * 60, cy = p.y + 4;
+          ctx.fillStyle = ['#e74c3c', '#f1c40f', '#3498db'][i];
+          ctx.beginPath(); ctx.arc(cx, cy - 10, 20, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = night > .4 ? '#6b5a44' : '#b0894a'; ctx.fillRect(cx - 2, cy - 10, 4, 16);
+        }
+        label('كافيهات بحري', p.x, p.y + 40, 13, '#12293d');
+        break;
+      }
+      default: {
+        ctx.fillStyle = 'rgba(255,211,77,.25)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 26, 0, TAU); ctx.fill();
+        label(p.name, p.x, p.y, 13, '#fff');
+      }
+    }
+  }
+}
+/* ---------- رسم العربيات ---------- */
+function shadowEllipse(x, y, rx, ry, a) {
+  ctx.fillStyle = 'rgba(0,0,0,' + (a || 0.26) + ')';
+  ctx.beginPath(); ctx.ellipse(x + 3, y + 4, rx, ry, 0, 0, TAU); ctx.fill();
+}
+function drawTuk(x, y, a, paint, night, isPlayer) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  ctx.fillStyle = 'rgba(0,0,0,.26)';
+  roundRect(ctx, -24, -14, 50, 30, 9); ctx.fill();
+  // العجل
+  ctx.fillStyle = '#1b1b1f';
+  ctx.fillRect(-19, -17, 12, 5); ctx.fillRect(-19, 12, 12, 5);
+  ctx.fillRect(16, -5, 9, 10);
+  // الشاسيه
+  ctx.fillStyle = shadeColor(paint, -0.35);
+  roundRect(ctx, -26, -16, 52, 32, 10); ctx.fill();
+  // الكابينة
+  ctx.fillStyle = paint;
+  roundRect(ctx, -25, -14, 34, 28, 8); ctx.fill();
+  // السقف
+  ctx.fillStyle = shadeColor(paint, 0.16);
+  roundRect(ctx, -22, -12, 27, 24, 7); ctx.fill();
+  // قدام (الكابينة الأمامية)
+  ctx.fillStyle = shadeColor(paint, -0.1);
+  roundRect(ctx, 6, -11, 18, 22, 6); ctx.fill();
+  // الإزاز
+  ctx.fillStyle = 'rgba(180,225,245,.85)';
+  roundRect(ctx, 14, -8, 7, 16, 3); ctx.fill();
+  // شنطة خلفية + زينة
+  ctx.fillStyle = shadeColor(paint, -0.2);
+  roundRect(ctx, -27, -9, 6, 18, 3); ctx.fill();
+  ctx.fillStyle = '#fff3c4';
+  ctx.beginPath(); ctx.arc(-22, 0, 2.6, 0, TAU); ctx.fill();
+  // الكلاكس الأمامي/الفانوس
+  const n = nightAmount();
+  if (n > 0.25) {
+    ctx.fillStyle = 'rgba(255,240,180,.95)';
+    ctx.beginPath(); ctx.arc(24, -7, 2.6, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(24, 7, 2.6, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+  // كشافات بالليل (خارج الدوران لإضاءة ناعمة)
+  if (n > 0.25 && isPlayer) {
+    const cxp = x + Math.cos(a) * 26, cyp = y + Math.sin(a) * 26;
+    const g = ctx.createRadialGradient(cxp, cyp, 4, cxp, cyp, 190);
+    g.addColorStop(0, 'rgba(255,236,170,' + (0.42 * n) + ')');
+    g.addColorStop(1, 'rgba(255,236,170,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(cxp, cyp);
+    ctx.arc(cxp, cyp, 190, a - 0.42, a + 0.42); ctx.closePath(); ctx.fill();
+  }
+}
+function drawCar(v, night) {
+  const L = v.l / 2, W = v.w / 2;
+  ctx.save(); ctx.translate(v.x, v.y); ctx.rotate(v.a);
+  ctx.fillStyle = 'rgba(0,0,0,.24)';
+  roundRect(ctx, -L + 2, -W + 3, v.l, v.w, 7); ctx.fill();
+  // عجل
+  ctx.fillStyle = '#191a1d';
+  ctx.fillRect(-L + 8, -W - 3, 11, 5); ctx.fillRect(-L + 8, W - 2, 11, 5);
+  ctx.fillRect(L - 20, -W - 3, 11, 5); ctx.fillRect(L - 20, W - 2, 11, 5);
+  ctx.fillStyle = v.color;
+  roundRect(ctx, -L, -W, v.l, v.w, 7); ctx.fill();
+  ctx.fillStyle = shadeColor(v.color, -0.18);
+  roundRect(ctx, -L + 3, -W + 2.5, v.l - 6, v.w - 5, 5); ctx.fill();
+  // سقف
+  ctx.fillStyle = shadeColor(v.color, 0.12);
+  roundRect(ctx, -L + 12, -W + 4, v.l - 30, v.w - 8, 5); ctx.fill();
+  // إزاز
+  ctx.fillStyle = 'rgba(150,205,230,.8)';
+  ctx.fillRect(L - 16, -W + 4, 6, v.w - 8);
+  ctx.fillRect(-L + 10, -W + 4, 5, v.w - 8);
+  if (v.kind === 'taxi') {   // تاكسي أبيض وأسود
+    ctx.fillStyle = '#111';
+    ctx.fillRect(-L + 18, -W, 7, v.w);
+    ctx.fillRect(L - 24, -W, 7, v.w);
+    ctx.fillStyle = '#ffd34d';
+    ctx.fillRect(-L + 2, -3, 6, 6);
+  }
+  if (v.kind === 'micro') {   // ميكروباص
+    ctx.fillStyle = 'rgba(255,255,255,.5)';
+    for (let i = 0; i < 4; i++) ctx.fillRect(-L + 14 + i * 12, -W + 3, 8, 4);
+  }
+  if (night > 0.25) {
+    ctx.fillStyle = 'rgba(255,240,180,.9)';
+    ctx.beginPath(); ctx.arc(L - 3, -W + 4, 2.4, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(L - 3, W - 4, 2.4, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,90,80,.9)';
+    ctx.beginPath(); ctx.arc(-L + 2, -W + 4, 2, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(-L + 2, W - 4, 2, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawTram(t, night) {
+  ctx.save(); ctx.translate(t.x, t.y);
+  ctx.fillStyle = 'rgba(0,0,0,.3)';
+  roundRect(ctx, -t.l / 2 + 3, -t.w / 2 + 4, t.l, t.w, 8); ctx.fill();
+  ctx.fillStyle = night > .4 ? '#1f4f8f' : '#2e6fc0';
+  roundRect(ctx, -t.l / 2, -t.w / 2, t.l, t.w, 8); ctx.fill();
+  ctx.fillStyle = night > .4 ? '#7fb4e8' : '#bfe0f5';
+  for (let i = 0; i < 9; i++) ctx.fillRect(-t.l / 2 + 10 + i * 21, -t.w / 2 + 5, 13, 7);
+  ctx.fillStyle = '#e8e8e8';
+  ctx.fillRect(-t.l / 2 + 6, -t.w / 2 + 1, 4, t.w - 2);
+  ctx.fillRect(t.l / 2 - 10, -t.w / 2 + 1, 4, t.w - 2);
+  if (night > .3) {
+    ctx.fillStyle = 'rgba(255,235,170,.85)';
+    ctx.fillRect(-t.l / 2 + 8, -t.w / 2 + 5, t.l - 16, 7);
+  }
+  ctx.restore();
+}
+function drawPed(p) {
+  ctx.fillStyle = 'rgba(0,0,0,.22)';
+  ctx.beginPath(); ctx.ellipse(p.x + 1, p.y + 4, 5, 3, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = p.col;
+  ctx.beginPath(); ctx.arc(p.x, p.y, 4.6, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.35)';
+  ctx.beginPath(); ctx.arc(p.x, p.y - 3.4, 2.6, 0, TAU); ctx.fill();
+}
+function drawWalker(x, y, a) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  ctx.fillStyle = 'rgba(0,0,0,.25)';
+  ctx.beginPath(); ctx.ellipse(0, 3, 8, 5, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.25)';
+  ctx.beginPath(); ctx.ellipse(0, 4, 11, 7, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#2b6cb0';
+  roundRect(ctx, -9, -7, 17, 14, 5); ctx.fill();
+  ctx.fillStyle = '#e8b48a';
+  ctx.beginPath(); ctx.arc(4, 0, 6, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#1b1b1f';
+  ctx.beginPath(); ctx.arc(4.4, 0, 6.2, -1.2, 1.2); ctx.fill();
+  ctx.restore();
+}
+function drawMissionMarker() {
+  if (!mission) return;
+  const t = mission.target;
+  const pulse = 1 + Math.sin(worldT * 4) * 0.12;
+  ctx.save(); ctx.translate(t.x, t.y);
+  ctx.strokeStyle = 'rgba(255,211,77,' + (0.55 + Math.sin(worldT * 4) * 0.2) + ')';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(0, 0, 34 * pulse, 0, TAU); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,211,77,.22)';
+  ctx.beginPath(); ctx.arc(0, 0, 34 * pulse, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#ffd34d';
+  ctx.beginPath();
+  ctx.moveTo(0, -52); ctx.lineTo(-13, -76); ctx.lineTo(13, -76); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  upright(t.x, t.y - 92, () => label(mission.type === 'race' ? 'نقطة السباق' : (mission.phase === 'pickup' ? 'هنا الزبون' : 'مكان التوصيل'), 0, 0, 13, '#12293d'));
+}
+/* ---------- عجلة القيادة والطوارئ ---------- */
+let onFoot = false;
+const tuk = { x: 1150, y: 830, a: Math.PI };
+const wheel = { el: null, drag: false, start: 0, val: 0, vis: 0 };
+function wheelSetup() {
+  wheel.el = document.getElementById('wheel');
+  if (!wheel.el) return;
+  const ang = e => {
+    const r = wheel.el.getBoundingClientRect();
+    return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
+  };
+  wheel.el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    wheel.el.setPointerCapture(e.pointerId);
+    wheel.drag = true; wheel.start = ang(e) - wheel.vis;
+  });
+  wheel.el.addEventListener('pointermove', e => {
+    if (!wheel.drag) return;
+    e.preventDefault();
+    const d = angDiff(wheel.start, ang(e));
+    wheel.val = clamp(d * 1.9, -1, 1);
+    wheel.vis = clamp(d, -0.95, 0.95);
+    wheel.el.querySelector('svg').style.transform = 'rotate(' + (wheel.vis * 57.3) + 'deg)';
+  });
+  const up = e => { wheel.drag = false; };
+  wheel.el.addEventListener('pointerup', up);
+  wheel.el.addEventListener('pointercancel', up);
+  wheel.el.addEventListener('pointerleave', e => { if (wheel.drag && e.pointerType === 'mouse') wheel.drag = false; });
+}
+function updateWheel(dt) {
+  if (!wheel.drag) { wheel.val *= Math.pow(0.02, dt); wheel.vis *= Math.pow(0.02, dt);
+    const svg = document.querySelector('#wheel svg'); if (svg) svg.style.transform = 'rotate(' + (wheel.vis * 57.3) + 'deg)'; }
+}
+function toggleFoot() {
+  if (onFoot) {
+    if (Math.hypot(player.x - tuk.x, player.y - tuk.y) > 78) { toast('قرّب من التروسيكل الأول'); return; }
+    player.x = tuk.x; player.y = tuk.y; player.a = tuk.a; player.vx = 0; player.vy = 0; player.r = 19;
+    onFoot = false; toast('ركبت التروسيكل');
+  } else {
+    tuk.x = player.x; tuk.y = player.y; tuk.a = player.a;
+    player.vx = 0; player.vy = 0; player.r = 9;
+    player.x += Math.cos(player.a + Math.PI / 2) * 34;
+    player.y += Math.sin(player.a + Math.PI / 2) * 34;
+    onFoot = true; toast('نزلت — امشي وارجع اركب في أي وقت');
+  }
+  Audio_.beep(onFoot ? 380 : 620, 0.09, 'square', 0.08);
+  document.getElementById('footBtn').textContent = onFoot ? '🚪' : '🚶';
+  updateHUD();
+}
+function updateWalker(dt) {
+  const inp = readInput();
+  const sp = 96;
+  player.a += inp.steer * 3.1 * dt;
+  const fwd = inp.g ? 1 : 0, back = inp.b ? 1 : 0;
+  const v = (fwd - back) * sp;
+  player.vx = lerp(player.vx, Math.cos(player.a) * v, 1 - Math.pow(0.0001, dt));
+  player.vy = lerp(player.vy, Math.sin(player.a) * v, 1 - Math.pow(0.0001, dt));
+  player.x += player.vx * dt; player.y += player.vy * dt;
+  player.x = clamp(player.x, 20, WW - 20);
+  player.y = clamp(player.y, PROM_Y - 40, WH - 20);
+  hitWorld(player);
+  Audio_.engine(0, 0);
+}
+
+/* ---------- الكاميرا ---------- */
+let camRot = 0, camMode = 0;
+const CAM_NAMES = ['كاميرا من ورا', 'كاميرا من جوه', 'كاميرا من فوق'];
+function updateCamera(dt) {
+  const base = clamp(Math.min(VW, VH) / 640, 0.55, 1.05);
+  const wantZoom = base * (camMode === 1 ? 1.5 : camMode === 2 ? 0.9 : 1);
+  cam.zoom = lerp(cam.zoom, wantZoom, 1 - Math.pow(0.02, dt));
+  const lead = camMode === 1 ? 0.06 : 0.32;
+  cam.x = lerp(cam.x, player.x + player.vx * lead, 1 - Math.pow(0.0008, dt));
+  cam.y = lerp(cam.y, player.y + player.vy * lead, 1 - Math.pow(0.0008, dt));
+  const wantRot = camMode === 2 ? 0 : player.a;
+  camRot += angDiff(camRot, wantRot) * (1 - Math.pow(0.0009, dt));
+  const R = Math.hypot(VW, VH) / 2 / cam.zoom + 160;
+  view = { x0: cam.x - R, y0: cam.y - R, x1: cam.x + R, y1: cam.y + R };
+}
+function toScreen(x, y) {
+  const th = -camRot - Math.PI / 2;
+  const c = Math.cos(th), s = Math.sin(th);
+  const dx = x - cam.x, dy = y - cam.y;
+  return [VW / 2 + (dx * c - dy * s) * cam.zoom, VH / 2 + (dx * s + dy * c) * cam.zoom];
+}
+function upright(x, y, fn) { ctx.save(); ctx.translate(x, y); ctx.rotate(camRot + Math.PI / 2); fn(); ctx.restore(); }
+
+/* ---------- الليل ---------- */
+function drawNight() {
+  const n = nightAmount();
+  if (n < 0.02) return;
+  ctx.save();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = 'rgba(9,18,42,' + (0.60 * n) + ')';
+  ctx.fillRect(0, 0, VW, VH);
+  ctx.globalCompositeOperation = 'lighter';
+  // كشاف التروسيكل
+  if (!onFoot) {
+    const hx = player.x + Math.cos(player.a) * 26, hy = player.y + Math.sin(player.a) * 26;
+    for (const off of [-0.18, 0.18]) {
+      const ang = player.a + off;
+      const ex = hx + Math.cos(ang) * 240, ey = hy + Math.sin(ang) * 240;
+      const [sx, sy] = toScreen(hx, hy), [px, py] = toScreen(ex, ey);
+      const g = ctx.createLinearGradient(sx, sy, px, py);
+      g.addColorStop(0, 'rgba(255,240,190,' + (0.30 * n) + ')');
+      g.addColorStop(1, 'rgba(255,240,190,0)');
+      ctx.fillStyle = g;
+      const a2 = Math.atan2(py - sy, px - sx), w = 46 * cam.zoom;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + Math.cos(a2 - 0.34) * 250 * cam.zoom, sy + Math.sin(a2 - 0.34) * 250 * cam.zoom);
+      ctx.lineTo(sx + Math.cos(a2 + 0.34) * 250 * cam.zoom, sy + Math.sin(a2 + 0.34) * 250 * cam.zoom);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  // نور أعمدة الشوارع
+  for (const p of props) {
+    if (p.t !== 'lamp') continue;
+    if (p.x < view.x0 || p.x > view.x1 || p.y < view.y0 || p.y > view.y1) continue;
+    const [sx, sy] = toScreen(p.x, p.y - 22);
+    const rad = 90 * cam.zoom;
+    if (sx < -rad || sy < -rad || sx > VW + rad || sy > VH + rad) continue;
+    const g = ctx.createRadialGradient(sx, sy, 2, sx, sy, rad);
+    g.addColorStop(0, 'rgba(255,220,150,' + (0.26 * n) + ')');
+    g.addColorStop(1, 'rgba(255,220,150,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(sx, sy, rad, 0, TAU); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.restore();
+}
+
+/* ---------- الخريطة المصغرة ---------- */
+function drawMinimap() {
+  const S = 208, k = S / WW;
+  mctx.clearRect(0, 0, S, S);
+  mctx.fillStyle = '#12283a'; mctx.fillRect(0, 0, S, S);
+  mctx.fillStyle = '#1c6a86'; mctx.fillRect(0, 0, S, SEA_Y * k);
+  mctx.fillStyle = '#3d5468';
+  for (const r of HROADS) mctx.fillRect(0, (r.y - r.h / 2) * k, S, Math.max(2, r.h * k));
+  for (const v of VROADS) mctx.fillRect((v.x - v.w / 2) * k, PROM_Y * k, Math.max(3, v.w * k), S - PROM_Y * k);
+  mctx.strokeStyle = '#2e6fc0'; mctx.lineWidth = 1.5;
+  mctx.beginPath(); mctx.moveTo(0, TRAM_Y * k); mctx.lineTo(S, TRAM_Y * k); mctx.stroke();
+  // المسار
+  if (mission && mission.path && mission.path.length > 1) {
+    mctx.strokeStyle = 'rgba(255,211,77,.85)'; mctx.lineWidth = 3;
+    mctx.beginPath();
+    mctx.moveTo(mission.path[0].x * k, mission.path[0].y * k);
+    for (const p of mission.path) mctx.lineTo(p.x * k, p.y * k);
+    mctx.stroke();
+  }
+  // الهدف
+  if (mission) {
+    const t = mission.target;
+    mctx.fillStyle = '#ffd34d';
+    mctx.beginPath(); mctx.arc(t.x * k, t.y * k, 6, 0, TAU); mctx.fill();
+    mctx.strokeStyle = '#12293d'; mctx.lineWidth = 2; mctx.stroke();
+  }
+  // التروسيكل
+  mctx.save();
+  mctx.translate(player.x * k, player.y * k);
+  mctx.rotate(player.a);
+  mctx.fillStyle = '#ff5252';
+  mctx.beginPath(); mctx.moveTo(7, 0); mctx.lineTo(-5, -5); mctx.lineTo(-5, 5); mctx.closePath(); mctx.fill();
+  mctx.restore();
+  mctx.strokeStyle = 'rgba(255,255,255,.25)'; mctx.lineWidth = 2;
+  mctx.strokeRect(1, 1, S - 2, S - 2);
+}
+/* ---------- رسم المشهد ---------- */
+function drawEdgeArrow() {
+  if (!mission) return;
+  const t = mission.target;
+  const [sx, sy] = toScreen(t.x, t.y);
+  const m = 46;
+  if (sx > m && sx < VW - m && sy > m && sy < VH - m) return;
+  const cx = VW / 2, cy = VH / 2;
+  const ang = Math.atan2(sy - cy, sx - cx);
+  const rx = Math.min(VW, VH) / 2 - 34;
+  const px = cx + Math.cos(ang) * rx, py = cy + Math.sin(ang) * rx;
+  ctx.save();
+  ctx.translate(px, py); ctx.rotate(ang);
+  ctx.fillStyle = 'rgba(255,211,77,.95)';
+  ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -11); ctx.lineTo(-10, 11); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(18,41,61,.6)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+}
+function drawInterior() {
+  const n = nightAmount();
+  ctx.save();
+  const g = ctx.createLinearGradient(0, VH, 0, VH * 0.52);
+  g.addColorStop(0, 'rgba(8,16,26,.98)');
+  g.addColorStop(0.75, 'rgba(8,16,26,.75)');
+  g.addColorStop(1, 'rgba(8,16,26,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, VH * 0.52, VW, VH * 0.48);
+  // التابلوه
+  ctx.fillStyle = '#1a2a3c';
+  ctx.beginPath();
+  ctx.moveTo(VW * 0.04, VH);
+  ctx.lineTo(VW * 0.04, VH - 52);
+  ctx.quadraticCurveTo(VW * 0.5, VH - 86, VW * 0.96, VH - 52);
+  ctx.lineTo(VW * 0.96, VH);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(VW * 0.04, VH - 52);
+  ctx.quadraticCurveTo(VW * 0.5, VH - 86, VW * 0.96, VH - 52);
+  ctx.stroke();
+  // عدادات
+  ctx.fillStyle = n > 0.3 ? '#ffd34d' : '#7ee36b';
+  ctx.font = 'bold 19px Tahoma,Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(Math.round(Math.abs(Math.hypot(player.vx, player.vy)) * 0.36) + ' كم/س', VW / 2, VH - 30);
+  // عجلة صغيرة يمين
+  ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(VW * 0.86, VH - 6, 30, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+  // مراية فوق
+  ctx.fillStyle = 'rgba(20,32,46,.9)';
+  roundRect(ctx, VW / 2 - 46, 10, 92, 26, 10); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 2;
+  roundRect(ctx, VW / 2 - 46, 10, 92, 26, 10); ctx.stroke();
+  // إطار الزجاج
+  ctx.strokeStyle = 'rgba(255,255,255,.13)'; ctx.lineWidth = 10;
+  roundRect(ctx, 5, 5, VW - 10, VH - 10, 20); ctx.stroke();
+  ctx.restore();
+}
+function render() {
+  const n = nightAmount();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#0b1a2b'; ctx.fillRect(0, 0, VW, VH);
+  ctx.save();
+  ctx.translate(VW / 2, VH / 2);
+  ctx.scale(cam.zoom, cam.zoom);
+  ctx.rotate(-camRot - Math.PI / 2);
+  ctx.translate(-cam.x, -cam.y);
+
+  drawSea();
+  drawRoads();
+  drawBuildings();
+  drawProps();
+  drawLandmarks();
+
+  for (const t of trams) if (vis(t.x - t.l, t.y - 40, t.l * 2, 80)) drawTram(t, n);
+  for (const p of peds) if (vis(p.x - 10, p.y - 10, 20, 20)) drawPed(p);
+  for (const v of traffic) if (vis(v.x - 50, v.y - 50, 100, 100)) drawCar(v, n);
+  for (const r of rivals) if (vis(r.x - 40, r.y - 40, 80, 80)) drawTuk(r.x, r.y, r.a, '#e53935', n, false);
+
+  if (onFoot) {
+    drawTuk(tuk.x, tuk.y, tuk.a, PAINTS[G.paint], n, false);
+    drawWalker(player.x, player.y, player.a);
+  } else {
+    ctx.strokeStyle = 'rgba(255,211,77,.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(player.x, player.y, 30, 0, TAU); ctx.stroke();
+    if (camMode !== 1) drawTuk(player.x, player.y, player.a, PAINTS[G.paint], n, true);
+  }
+  drawMissionMarker();
+  ctx.restore();
+
+  drawNight();
+  if (camMode === 1 && !onFoot) drawInterior();
+  drawEdgeArrow();
+}
+
+/* ---------- الحلقة الرئيسية ---------- */
+let hudAcc = 0;
+function update(dt) {
+  worldT += dt;
+  G.tod = (G.tod + dt / 420) % 1;
+  updateWheel(dt);
+  if (onFoot) updateWalker(dt); else updatePlayer(dt);
+  updateTraffic(dt);
+  if (!onFoot) playerCollisions(dt);
+  updateRival(dt);
+  updateMission(dt);
+  updateCamera(dt);
+  hudAcc += dt;
+  if (hudAcc > 0.15) { hudAcc = 0; updateHUD(); drawMinimap(); }
+  if (G.fuel <= 0.01 && !G.started) return;
+}
+let lastTs = 0;
+function loop(ts) {
+  requestAnimationFrame(loop);
+  let dt = (ts - lastTs) / 1000;
+  lastTs = ts;
+  if (!isFinite(dt) || dt <= 0) dt = 1 / 60;
+  dt = Math.min(dt, 0.05);
+  if (G.started && !paused) update(dt);
+  else { updateWheel(dt); updateCamera(dt); }
+  render();
+}
+
+/* ---------- أزرار إضافية ---------- */
+document.getElementById('camBtn').addEventListener('click', () => {
+  camMode = (camMode + 1) % 3;
+  toast(CAM_NAMES[camMode]);
+  Audio_.beep(520, 0.07, 'square', 0.07);
+});
+document.getElementById('footBtn').addEventListener('click', () => { Audio_.init(); Audio_.resume(); toggleFoot(); });
+
+/* ---------- التشغيل ---------- */
+function init() {
+  resize();
+  buildCity();
+  buildGraph();
+  initTraffic();
+  wheelSetup();
+  const hadSave = loadGame();
+  if (hadSave && G.fuel <= 0) G.fuel = 8;
+  document.getElementById('muteBtn').textContent = G.muted ? '🔇' : '🔊';
+  player.x = 1150; player.y = 830; player.a = Math.PI;
+  cam.x = player.x; cam.y = player.y; camRot = player.a;
+  updateHUD();
+  buildShop();
+  drawMinimap();
+  requestAnimationFrame(loop);
+  if (hadSave) toast('رجّعنا حفظك — معاك ' + Math.round(G.money) + ' ج.م');
+}
+init();
+/* واجهة للاختبار الآلي (مش ظاهرة للمستخدم) */
+window.__game = {
+  G, player, input, tuk,
+  get mission() { return mission; },
+  get onFoot() { return onFoot; },
+  get paused() { return paused; },
+  startMission, toggleFoot, completeMission, damage, updateHUD, buildShop,
+  setCam: m => { camMode = m; },
+  tp: (x, y) => { player.x = x; player.y = y; player.vx = 0; player.vy = 0; cam.x = x; cam.y = y; },
+  step: (dt, n) => { for (let i = 0; i < (n || 1); i++) update(dt || 1 / 60); },
+  render
+};
+</script>
+</body>
+</html>
